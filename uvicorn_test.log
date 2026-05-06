@@ -1,0 +1,61 @@
+/home/lam/code/A20-App-090/src/backend/rag/embeddings.py:23: LangChainDeprecationWarning: The class `HuggingFaceEmbeddings` was deprecated in LangChain 0.2.2 and will be removed in 1.0. An updated version of the class exists in the `langchain-huggingface package and should be used instead. To use it run `pip install -U `langchain-huggingface` and import as `from `langchain_huggingface import HuggingFaceEmbeddings``.
+  _embedder = HuggingFaceEmbeddings(
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 11773.21it/s]
+INFO:     Started server process [18365]
+INFO:     Waiting for application startup.
+2026-04-29 14:58:17,617 [INFO] src.backend.main: 🚀 AI Onboarding Backend starting...
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+2026-04-29 14:58:33,181 [INFO] httpx: HTTP Request: POST https://wpvgshcuekcnbjgfssca.supabase.co/auth/v1/token?grant_type=password "HTTP/2 200 OK"
+2026-04-29 14:58:33,895 [INFO] httpx: HTTP Request: GET https://wpvgshcuekcnbjgfssca.supabase.co/rest/v1/employees?select=id%2Cemail%2Cfull_name%2Cvai_tro%2Cdepartment%2Cemployee_code%2Conboarding_status&email=eq.test%40company.com&limit=1 "HTTP/2 200 OK"
+
+============================================================
+DEBUG LOGIN: email='test@company.com', password_len=6
+============================================================
+DEBUG: Email input: 'test@company.com'
+DEBUG: Domain extracted: 'company.com'
+DEBUG: ALLOWED_EMAIL_DOMAINS: ['company.com']
+DEBUG: Allowed (after strip/lower): ['company.com']
+DEBUG: Domain 'company.com' in allowed = True
+DEBUG: Calling Supabase sign_in_with_password...
+DEBUG: Supabase auth SUCCESS - user=test@company.com
+DEBUG: get_employee_by_email: 'test@company.com'
+DEBUG: Employees query result: [{'id': '25565079-a776-4f2c-9872-bb5422f1fdb8', 'email': 'test@company.com', 'full_name': 'Nguyễn Văn Test', 'vai_tro': 'nhan_vien_moi', 'department': 'Engineering', 'employee_code': 'NV001', 'onboarding_status': 'in_progress'}]
+DEBUG: Employee found: name='Nguyễn Văn Test', vai_tro='nhan_vien_moi', dept='Engineering', status='in_progress'
+INFO:     127.0.0.1:43032 - "POST /api/auth/login HTTP/1.1" 200 OK
+2026-04-29 14:58:34,098 [INFO] httpx: HTTP Request: GET https://wpvgshcuekcnbjgfssca.supabase.co/auth/v1/user "HTTP/2 200 OK"
+2026-04-29 14:58:34,507 [INFO] httpx: HTTP Request: GET https://wpvgshcuekcnbjgfssca.supabase.co/rest/v1/employees?select=id%2Cemail%2Cfull_name%2Cvai_tro%2Cdepartment%2Cemployee_code&email=eq.test%40company.com&limit=1 "HTTP/2 200 OK"
+2026-04-29 14:58:34,674 [INFO] httpx: HTTP Request: GET https://wpvgshcuekcnbjgfssca.supabase.co/rest/v1/employees?select=id%2Cfull_name%2Crole%2Cdepartment&id=eq.25565079-a776-4f2c-9872-bb5422f1fdb8&limit=1 "HTTP/2 200 OK"
+2026-04-29 14:58:34,852 [INFO] httpx: HTTP Request: GET https://wpvgshcuekcnbjgfssca.supabase.co/rest/v1/chatbot_conversations?select=id%2Cmessage_count&employee_id=eq.25565079-a776-4f2c-9872-bb5422f1fdb8&ended_at=is.null&limit=1 "HTTP/2 200 OK"
+2026-04-29 14:58:35,027 [INFO] httpx: HTTP Request: POST https://wpvgshcuekcnbjgfssca.supabase.co/rest/v1/chatbot_messages "HTTP/2 201 Created"
+2026-04-29 14:58:35,029 [INFO] src.backend.rag.graph: ---NODE: NORMALIZE INPUT---
+2026-04-29 14:58:35,029 [INFO] src.backend.rag.graph:  > Normalize took 0.0001s
+2026-04-29 14:58:35,030 [INFO] src.backend.rag.graph: ---NODE: FAQ CACHE CHECK---
+2026-04-29 14:58:35,402 [INFO] src.backend.rag.faq_cache: FAQCache ready — threshold=0.82, auto=4 entries, predefined=0 entries
+2026-04-29 14:58:35,465 [INFO] src.backend.rag.faq_cache: ❌ FAQ cache MISS (best_score=0.3871): 'tôi cần làm gì tiếp theo trong checklist?'
+2026-04-29 14:58:35,465 [INFO] src.backend.rag.graph:  > FAQ cache check took 0.4352s
+2026-04-29 14:58:35,466 [INFO] src.backend.rag.graph: ---NODE: LLM ROUTER---
+2026-04-29 14:58:35,525 [INFO] src.backend.rag.graph:  > Local Intent: hr_update (score: 0.7374)
+2026-04-29 14:58:35,526 [INFO] src.backend.rag.graph: ---NODE: HR API TOOL---
+2026-04-29 14:58:35,720 [INFO] httpx: HTTP Request: GET https://wpvgshcuekcnbjgfssca.supabase.co/rest/v1/checklist_items?select=title%2Cstatus%2Cdeadline_date%2Ccategory&employee_id=eq.25565079-a776-4f2c-9872-bb5422f1fdb8&order=deadline_date.asc "HTTP/2 200 OK"
+2026-04-29 14:58:35,721 [INFO] src.backend.rag.graph: ---NODE: GENERATOR---
+2026-04-29 14:58:38,219 [INFO] httpx: HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-29 14:58:38,305 [INFO] src.backend.rag.faq_cache: 📥 FAQ cache STORE: 'Tôi cần làm gì tiếp theo trong checklist?'
+2026-04-29 14:58:38,305 [INFO] src.backend.api.chat: Chatbot Graph execution took 3.2781s
+2026-04-29 14:58:38,487 [INFO] httpx: HTTP Request: POST https://wpvgshcuekcnbjgfssca.supabase.co/rest/v1/chatbot_messages "HTTP/2 201 Created"
+2026-04-29 14:58:38,662 [INFO] httpx: HTTP Request: PATCH https://wpvgshcuekcnbjgfssca.supabase.co/rest/v1/chatbot_conversations?id=eq.da07a461-3fad-4966-917f-5db7ada7c556 "HTTP/2 200 OK"
+INFO:     127.0.0.1:43046 - "POST /api/chat HTTP/1.1" 201 Created
+2026-04-29 14:58:38,911 [INFO] httpx: HTTP Request: GET https://wpvgshcuekcnbjgfssca.supabase.co/auth/v1/user "HTTP/2 200 OK"
+2026-04-29 14:58:39,082 [INFO] httpx: HTTP Request: GET https://wpvgshcuekcnbjgfssca.supabase.co/rest/v1/employees?select=id%2Cemail%2Cfull_name%2Cvai_tro%2Cdepartment%2Cemployee_code&email=eq.test%40company.com&limit=1 "HTTP/2 200 OK"
+2026-04-29 14:58:39,246 [INFO] httpx: HTTP Request: GET https://wpvgshcuekcnbjgfssca.supabase.co/rest/v1/employees?select=id%2Cfull_name%2Crole%2Cdepartment&id=eq.25565079-a776-4f2c-9872-bb5422f1fdb8&limit=1 "HTTP/2 200 OK"
+2026-04-29 14:58:39,414 [INFO] httpx: HTTP Request: GET https://wpvgshcuekcnbjgfssca.supabase.co/rest/v1/chatbot_conversations?select=id%2Cmessage_count&employee_id=eq.25565079-a776-4f2c-9872-bb5422f1fdb8&ended_at=is.null&limit=1 "HTTP/2 200 OK"
+2026-04-29 14:58:39,579 [INFO] httpx: HTTP Request: POST https://wpvgshcuekcnbjgfssca.supabase.co/rest/v1/chatbot_messages "HTTP/2 201 Created"
+2026-04-29 14:58:39,581 [INFO] src.backend.rag.graph: ---NODE: NORMALIZE INPUT---
+2026-04-29 14:58:39,581 [INFO] src.backend.rag.graph:  > Normalize took 0.0001s
+2026-04-29 14:58:39,581 [INFO] src.backend.rag.graph: ---NODE: FAQ CACHE CHECK---
+2026-04-29 14:58:39,651 [INFO] src.backend.rag.faq_cache: ✅ FAQ cache HIT (score=0.9970): 'Máy tính của tôi bị hỏng màn hình, cần đổi cái mới'
+2026-04-29 14:58:39,651 [INFO] src.backend.rag.graph:  > Cache HIT — skipping full pipeline (took 0.0699s).
+2026-04-29 14:58:39,652 [INFO] src.backend.api.chat: Chatbot Graph execution took 0.0721s
+2026-04-29 14:58:39,822 [INFO] httpx: HTTP Request: POST https://wpvgshcuekcnbjgfssca.supabase.co/rest/v1/chatbot_messages "HTTP/2 201 Created"
+2026-04-29 14:58:39,990 [INFO] httpx: HTTP Request: PATCH https://wpvgshcuekcnbjgfssca.supabase.co/rest/v1/chatbot_conversations?id=eq.da07a461-3fad-4966-917f-5db7ada7c556 "HTTP/2 200 OK"
+INFO:     127.0.0.1:43048 - "POST /api/chat HTTP/1.1" 201 Created

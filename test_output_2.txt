@@ -1,0 +1,31 @@
+
+==================================================
+USER MESSAGE: Chính sách nghỉ phép của công ty là gì?
+==================================================
+Executing Graph...
+
+
+--- GRAPH EXECUTION COMPLETE ---
+Final Intent: policy
+Sentiment:    neutral
+Thought:      Người dùng đang tìm hiểu về chính sách nghỉ phép của công ty, vì vậy cần cung cấp thông tin chi tiết và rõ ràng về số ngày phép, cách xin nghỉ phép và các quy định liên quan.
+Final Answer: Chính sách nghỉ phép của công ty như sau:
+
+### Nghỉ phép năm
+- **Thâm niên dưới 5 năm**: 12 ngày phép/năm
+- **Thâm niên từ 5 đến dưới 10 năm**: 14 ngày phép/năm
+- **Thâm niên từ 10 năm trở lên**: 16 ngày phép/năm
+
+- Phép năm được tính theo lịch dương (01/01 – 31/12).
+- Nhân viên vào giữa năm sẽ được tính phép theo tỷ lệ số tháng còn lại.
+- Phép năm chưa sử dụng hết có thể chuyển sang năm sau tối đa 5 ngày. Phần còn lại sẽ được thanh toán bằng tiền vào tháng 3 năm sau.
+
+### Cách xin nghỉ phép
+1. Gửi yêu cầu nghỉ phép cho **Manager trực tiếp** trước ít nhất **3 ngày làm việc**.
+2. Đối với nghỉ phép dài (từ 5 ngày trở lên): báo trước ít nhất **2 tuần**.
+3. Manager sẽ duyệt hoặc từ chối trong vòng 24 giờ.
+4. Nghỉ phép nửa ngày: được phép, tính 0.5 ngày phép.
+
+Nếu bạn cần thêm thông tin chi tiết hoặc có câu hỏi khác, hãy liên hệ với Phòng Nhân sự qua email hr@company.vn.
+Sources:      ['03-nghi-phep-va-ngay-le_chunk_1', '10-lam-viec-tu-xa_chunk_3']
+Actions:      []
