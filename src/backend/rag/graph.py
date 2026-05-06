@@ -17,14 +17,18 @@ from tenacity import retry, stop_after_attempt, wait_exponential
 
 logger = logging.getLogger(__name__)
 
-try:
-    from nemoguardrails import LLMRails, RailsConfig
-    NEMO_AVAILABLE = True
-except ImportError as e:
-    logger.warning(f"Failed to import nemoguardrails: {e}. Guardrails will be disabled.")
-    NEMO_AVAILABLE = False
-    LLMRails = None
-    RailsConfig = None
+# try:
+#     from nemoguardrails import LLMRails, RailsConfig
+#     NEMO_AVAILABLE = True
+# except ImportError as e:
+#     logger.warning(f"Failed to import nemoguardrails: {e}. Guardrails will be disabled.")
+#     NEMO_AVAILABLE = False
+#     LLMRails = None
+#     RailsConfig = None
+
+NEMO_AVAILABLE = False
+LLMRails = None
+RailsConfig = None
 
 # Import FAQ Cache (lazy — avoids circular imports)
 _faq_cache = None
@@ -263,25 +267,25 @@ async def llm_router(state: AgentState) -> Dict[str, Any]:
     timings = state.get("timings") or {}
 
     # --- NEW: NeMo Guardrails check ---
-    try:
-        if _rails_app:
-            nemo_response = await _rails_app.generate_async(messages=[{"role": "user", "content": question}])
-            nemo_text = nemo_response.get("content", "")
-            # Nhận diện câu trả lời từ chối của Guardrails bằng prefix [OFF_TOPIC]
-            if "[OFF_TOPIC]" in nemo_text:
-                nemo_text = nemo_text.replace("[OFF_TOPIC]", "").strip()
-                logger.info(" > NeMo Guardrails blocked off-topic question.")
-                end = time.time()
-                timings["llm_router"] = {"start": start, "end": end, "duration": round(end - start, 4)}
-                return {
-                    "intent": "off_topic",
-                    "final_answer": nemo_text,
-                    "thought": f"NeMo Guardrails detected off-topic query. Response: {nemo_text}",
-                    "actions_taken": state.get("actions_taken", []) + ["Blocked by NeMo Guardrails"],
-                    "timings": timings
-                }
-    except Exception as e:
-        logger.warning(f" > NeMo Guardrails check failed, fallback to local routing: {e}")
+    # try:
+    #     if _rails_app:
+    #         nemo_response = await _rails_app.generate_async(messages=[{"role": "user", "content": question}])
+    #         nemo_text = nemo_response.get("content", "")
+    #         # Nhận diện câu trả lời từ chối của Guardrails bằng prefix [OFF_TOPIC]
+    #         if "[OFF_TOPIC]" in nemo_text:
+    #             nemo_text = nemo_text.replace("[OFF_TOPIC]", "").strip()
+    #             logger.info(" > NeMo Guardrails blocked off-topic question.")
+    #             end = time.time()
+    #             timings["llm_router"] = {"start": start, "end": end, "duration": round(end - start, 4)}
+    #             return {
+    #                 "intent": "off_topic",
+    #                 "final_answer": nemo_text,
+    #                 "thought": f"NeMo Guardrails detected off-topic query. Response: {nemo_text}",
+    #                 "actions_taken": state.get("actions_taken", []) + ["Blocked by NeMo Guardrails"],
+    #                 "timings": timings
+    #             }
+    # except Exception as e:
+    #     logger.warning(f" > NeMo Guardrails check failed, fallback to local routing: {e}")
     # -----------------------------------
 
     intent = "policy"  # Default
