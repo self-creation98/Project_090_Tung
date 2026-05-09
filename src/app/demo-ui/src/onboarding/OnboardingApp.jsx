@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiClient } from "./apiClient";
-import { GS } from "./theme";
-import { Sparkles } from "lucide-react";
+import { useIsMobile } from "./hooks/useMediaQuery";
+import { GS, C } from "./theme";
+import { ChatBubble } from "./components/ChatBubble";
 import { Toast } from "./components/common";
 import { Sidebar } from "./components/Sidebar";
 import { useAuth } from "./hooks/useAuth";
@@ -31,6 +32,16 @@ export default function OnboardingApp() {
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [visited, setVisited] = useState({});
     const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
+    const [uiZoom, setUiZoom] = useState(1);
+    const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "light");
+
+    const isMobile = useIsMobile();
+    const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+    useEffect(() => {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem("theme", theme);
+    }, [theme]);
 
     const defaultPage = vai_tro => (vai_tro === "nhan_vien_moi" ? "welcome" : "dashboard");
 
@@ -88,6 +99,11 @@ export default function OnboardingApp() {
     };
     const currentPage = safePage(page);
 
+    // Close mobile sidebar on navigation
+    useEffect(() => {
+        setMobileSidebarOpen(false);
+    }, [currentPage]);
+
     // Track visited pages to keep them mounted but hidden
     useEffect(() => {
         if (auth.user) {
@@ -129,7 +145,7 @@ export default function OnboardingApp() {
 
     const PAGES = {
         welcome: <NewHireDashboardPage user={auth.user} onNav={navigate} />,
-        dashboard: <DashboardPage user={auth.user} toast={toast} />,
+        dashboard: <DashboardPage user={auth.user} toast={toast} onNav={navigate} />,
         employees: <EmployeesPage user={auth.user} toast={toast} onNav={navigate} />,
         checklist: <ChecklistPage user={auth.user} toast={toast} />,
         preboarding: <PreboardingPage user={auth.user} toast={toast} />,
@@ -144,57 +160,71 @@ export default function OnboardingApp() {
 
     const PAGE_LABELS = {
         welcome: "Chào mừng",
-        dashboard: "Dashboard",
+        dashboard: "Bảng điều khiển",
         employees: "Nhân viên",
-        checklist: "Checklist",
-        preboarding: "Pre-boarding",
-        chat: "HR Copilot",
+        checklist: "Danh sách việc cần làm",
+        preboarding: "Hồ sơ",
+        chat: "Trợ lý HR",
         knowledge: "Sổ tay HR",
         reminders: "Nhắc nhở",
-        mock_panel: "Dev Panel",
+        mock_panel: "Bảng kiểm thử",
         bottleneck: "Điểm nghẽn",
-        content_gaps: "Lỗ hổng tài liệu",
+        content_gaps: "Khoảng trống nội dung",
         employee_detail: "Chi tiết nhân viên"
     };
 
     return (
         <>
             <style>{GS}</style>
-            <div style={{ display: "flex", minHeight: "100vh", background: "#f8fafc" }}>
-                <Sidebar active={currentPage} onNav={navigate} user={auth.user} onLogout={auth.logout} checklistProgress={checklistProgress} collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed(c => !c)} />
-                <main style={{ flex: 1, display: "flex", flexDirection: "column", maxHeight: "100vh", overflow: "hidden" }}>
-                    <TopBar pageName={PAGE_LABELS[currentPage] || "Dashboard"} onOpenSearch={() => setIsSearchModalOpen(true)} />
-                    <div style={{ flex: 1, padding: "26px", overflowY: "auto", position: "relative" }}>
-                        {Object.entries(PAGES).map(([key, Component]) => (
-                            visited[key] && (
-                                <div key={key} style={{ display: currentPage === key ? "block" : "none" }}>
-                                    {Component}
-                                </div>
-                            )
-                        ))}
+            <div style={{ display: "flex", minHeight: "100vh", background: C.bg }}>
+                <Sidebar
+                    active={currentPage}
+                    onNav={navigate}
+                    user={auth.user}
+                    onLogout={auth.logout}
+                    checklistProgress={checklistProgress}
+                    collapsed={sidebarCollapsed}
+                    onToggleCollapse={() => setSidebarCollapsed(c => !c)}
+                    isMobile={isMobile}
+                    mobileOpen={mobileSidebarOpen}
+                    onCloseMobile={() => setMobileSidebarOpen(false)}
+                />
+
+                {/* Mobile Sidebar Overlay */}
+                {isMobile && mobileSidebarOpen && (
+                    <div
+                        onClick={() => setMobileSidebarOpen(false)}
+                        style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)", zIndex: 90, animation: "fadeIn .2s" }}
+                    />
+                )}
+
+                <main style={{ flex: 1, display: "flex", flexDirection: "column", maxHeight: "100vh", overflow: "hidden", minWidth: 0 }}>
+                    <TopBar
+                        pageName={PAGE_LABELS[currentPage] || "Bảng điều khiển"}
+                        onOpenSearch={() => setIsSearchModalOpen(true)}
+                        uiZoom={uiZoom}
+                        setUiZoom={setUiZoom}
+                        theme={theme}
+                        setTheme={setTheme}
+                        isMobile={isMobile}
+                        onToggleMobileSidebar={() => setMobileSidebarOpen(true)}
+                    />
+                    <div className="p-mobile" style={{ flex: 1, padding: "26px", overflowY: "auto", position: "relative" }}>
+                        <div style={{ "--text-scale": uiZoom }}>
+                            {Object.entries(PAGES).map(([key, Component]) => (
+                                visited[key] && (
+                                    <div key={key} style={{ display: currentPage === key ? "block" : "none" }}>
+                                        {Component}
+                                    </div>
+                                )
+                            ))}
+                        </div>
                     </div>
                 </main>
             </div>
             <SearchModal isOpen={isSearchModalOpen} onClose={() => setIsSearchModalOpen(false)} />
-            
-            {/* Floating AI Chatbot Button */}
-            {auth.user?.vai_tro === "nhan_vien_moi" && (
-                <button 
-                    onClick={() => navigate("chat")}
-                    style={{
-                        position: "fixed", bottom: 24, right: 24, width: 56, height: 56, borderRadius: "50%",
-                        background: "linear-gradient(135deg, #7C7CF7 0%, #06B6D4 100%)",
-                        boxShadow: "0 10px 25px -5px rgba(124,124,247,0.5)", border: "none",
-                        display: "flex", alignItems: "center", justifyContent: "center", color: "white",
-                        cursor: "pointer", zIndex: 100, transition: "transform .2s, box-shadow .2s"
-                    }}
-                    onMouseEnter={e => { e.currentTarget.style.transform = "scale(1.05)"; e.currentTarget.style.boxShadow = "0 15px 35px -5px rgba(124,124,247,0.6)"; }}
-                    onMouseLeave={e => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.boxShadow = "0 10px 25px -5px rgba(124,124,247,0.5)"; }}
-                    title="Hỏi đáp AI 24/7"
-                >
-                    <Sparkles size={24} />
-                </button>
-            )}
+
+            <ChatBubble user={auth.user} onNavigateToChat={() => navigate("chat")} isMobile={isMobile} currentPage={currentPage} />
 
             {toasts.map(t => <Toast key={t.id} message={t.message} type={t.type} onClose={() => removeToast(t.id)} />)}
         </>

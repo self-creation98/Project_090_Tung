@@ -50,6 +50,104 @@ def _err(msg: str, status_code: int = 400):
     return {"success": False, "error": msg}
 
 
+def _get_employee_checklist_context(supabase, employee_id: str) -> str:
+    """Lay tong hop tien do checklist cua nhan vien de lam context cho chatbot."""
+    try:
+        # 1. Lay thong tin plan
+        plan_res = (
+            supabase.table("onboarding_plans")
+            .select("id, completion_percentage, total_items, completed_items")
+            .eq("employee_id", employee_id)
+            .limit(1)
+            .execute()
+        )
+        if not plan_res.data:
+            return "Chưa có checklist."
+            
+        plan = plan_res.data[0]
+        plan_id = plan["id"]
+        
+        # 2. Lay danh sach tasks
+        items_res = (
+            supabase.table("checklist_items")
+            .select("title, status, owner, deadline_date")
+            .eq("plan_id", plan_id)
+            .order("sort_order")
+            .execute()
+        )
+        items = items_res.data or []
+        
+        if not items:
+            return "Checklist trống."
+            
+        # 3. Format ket qua
+        summary = f"Tiến độ onboarding: {plan.get('completion_percentage', 0)}% ({plan.get('completed_items', 0)}/{plan.get('total_items', 0)} hoàn thành).\n"
+        summary += "Danh sách các việc (Tasks):\n"
+        
+        for item in items:
+            status_text = {
+                "hoan_thanh": "✅",
+                "chua_bat_dau": "⏳",
+                "qua_han": "⚠️",
+                "in_progress": "🔄"
+            }.get(item["status"], "-")
+            
+            summary += f"{status_text} {item['title']} (Phụ trách: {item['owner']}, Hạn: {item.get('deadline_date', 'N/A')})\n"
+            
+        return summary
+    except Exception as e:
+        logger.warning(f"Failed to get checklist context: {e}")
+        return "Không thể tải checklist hiện tại."
+
+
+def _get_hr_dashboard_context(supabase) -> str:
+    """Lay tong hop HR Dashboard cho HR Admin."""
+    try:
+        emp_res = (
+            supabase.table("employees")
+            .select("id, full_name, department, health_score")
+            .in_("health_score", ["red", "yellow"])
+            .in_("onboarding_status", ["in_progress"])
+            .execute()
+        )
+        at_risk = emp_res.data or []
+        
+        if not at_risk:
+            return "Hiện tại không có nhân viên nào đang gặp rủi ro cao (Red/Yellow)."
+            
+        summary = f"Cảnh báo: Có {len(at_risk)} nhân viên đang cần chú ý (Health score Red/Yellow):\n"
+        for emp in at_risk:
+            status_icon = "🔴 (Nguy hiểm - Cần can thiệp gấp)" if emp["health_score"] == "red" else "🟡 (Cảnh báo - Cần theo dõi)"
+            summary += f"- {emp['full_name']} ({emp['department']}): {status_icon}\n"
+            
+        return summary
+    except Exception as e:
+        logger.warning(f"Failed to get HR context: {e}")
+        return "Không thể tải dữ liệu HR Dashboard hiện tại."
+
+
+def _get_conversation_history(supabase, conversation_id: str, limit: int = 6) -> list:
+    """Lay lich su tro chuyen gan nhat cua conversation (khong bao gom tin nhan moi nhat cua user chua duoc insert)."""
+    if not conversation_id or str(conversation_id).startswith("demo-conv-"):
+        return []
+    try:
+        res = (
+            supabase.table("chatbot_messages")
+            .select("role, content, created_at")
+            .eq("conversation_id", conversation_id)
+            .order("created_at", desc=True)
+            .limit(limit)
+            .execute()
+        )
+        messages = res.data or []
+        # messages dang duoc sap xep tu moi den cu (desc=True), can dao nguoc lai de dua vao LLM
+        messages.reverse()
+        return [{"role": m["role"], "content": m["content"]} for m in messages]
+    except Exception as e:
+        logger.warning(f"Failed to get conversation history: {e}")
+        return []
+
+
 # ─── Endpoints ───
 
 
@@ -140,15 +238,20 @@ async def send_message(
             }).execute()
 
         # (d) Goi chatbot_graph (LangGraph) de lay response
+        
+        chat_history = _get_conversation_history(supabase, conversation_id)
 
         initial_state = {
             "employee_id": body.employee_id,
             "original_message": body.message,
+            "chat_history": chat_history,
             "employee_context": {
                 "id": employee["id"],
                 "full_name": employee.get("full_name", ""),
                 "role": employee.get("role", ""),
                 "department": employee.get("department", ""),
+                "checklist_summary": _get_employee_checklist_context(supabase, body.employee_id),
+                "hr_summary": _get_hr_dashboard_context(supabase) if employee.get("role") in ["hr_admin", "hr_manager"] else None,
             },
             "actions_taken": [],
             "relevant_documents": [],
@@ -156,6 +259,7 @@ async def send_message(
             "thought": "",
             "sentiment": "neutral",
             "final_answer": "",
+            "lacks_info": False,
         }
 
         import time
@@ -223,11 +327,32 @@ async def send_message(
                 "confidence_score": confidence,
                 "actions_taken": actions_taken,
             }).execute()
-
+            
+            # (e.1) Luu sentiment
+            if sentiment != "neutral":
+                supabase.table("sentiment_logs").insert({
+                    "employee_id": body.employee_id,
+                    "conversation_id": conversation_id,
+                    "sentiment": sentiment,
+                    "confidence": confidence,
+                    "topics": [final_state.get("intent", "general")]
+                }).execute()
+                
             # (f) Update message_count += 2
             supabase.table("chatbot_conversations").update({
                 "message_count": current_count + 2,
             }).eq("id", conversation_id).execute()
+
+        # (e.2) Luu unanswered_questions neu AI bi thieu thong tin (Even in DEMO_MODE)
+        lacks_info = final_state.get("lacks_info", False)
+        if lacks_info:
+            supabase.table("unanswered_questions").insert({
+                "employee_id": body.employee_id,
+                "conversation_id": conversation_id if not str(conversation_id).startswith("demo-conv") else None,
+                "question_text": body.message,
+                "reason": "no_match",
+                "confidence_score": confidence
+            }).execute()
 
         return _ok({
             "answer": answer,
@@ -240,8 +365,10 @@ async def send_message(
         })
 
     except Exception as e:
-        logger.error(f"Chat error: {e}")
-        return _err(str(e))
+        import traceback
+        err_msg = traceback.format_exc()
+        logger.error(f"Chat error: {err_msg}")
+        return _err(err_msg)
 
 
 @router.post(
@@ -312,20 +439,28 @@ async def send_message_slack(body: ChatRequest):
         # (d) Goi chatbot_graph (LangGraph)
         import time
         g_start = time.time()
+        
+        chat_history = _get_conversation_history(supabase, conversation_id)
 
         initial_state = {
             "employee_id": body.employee_id,
             "original_message": body.message,
+            "chat_history": chat_history,
             "employee_context": {
                 "id": employee["id"],
                 "full_name": employee.get("full_name", ""),
                 "role": employee.get("role", ""),
                 "department": employee.get("department", ""),
+                "checklist_summary": _get_employee_checklist_context(supabase, body.employee_id),
+                "hr_summary": _get_hr_dashboard_context(supabase) if employee.get("role") in ["hr_admin", "hr_manager"] else None,
             },
             "actions_taken": [],
             "relevant_documents": [],
             "sources": [],
+            "thought": "",
+            "sentiment": "neutral",
             "final_answer": "",
+            "lacks_info": False,
         }
 
         try:
@@ -356,6 +491,28 @@ async def send_message_slack(body: ChatRequest):
             "confidence_score": confidence,
             "actions_taken": actions_taken,
         }).execute()
+        
+        # (e.1) Luu sentiment
+        sentiment = final_state.get("sentiment") or "neutral"
+        if sentiment != "neutral":
+            supabase.table("sentiment_logs").insert({
+                "employee_id": body.employee_id,
+                "conversation_id": conversation_id,
+                "sentiment": sentiment,
+                "confidence": confidence,
+                "topics": [final_state.get("intent", "general")]
+            }).execute()
+
+        # (e.2) Luu unanswered_questions neu AI bi thieu thong tin
+        lacks_info = final_state.get("lacks_info", False)
+        if lacks_info:
+            supabase.table("unanswered_questions").insert({
+                "employee_id": body.employee_id,
+                "conversation_id": conversation_id,
+                "question_text": body.message,
+                "reason": "no_match",
+                "confidence_score": confidence
+            }).execute()
 
         # (f) Update message_count += 2
         supabase.table("chatbot_conversations").update({

@@ -1,3 +1,4 @@
+import { C } from "../../theme";
 import { useEffect, useRef, useState } from "react";
 import { apiClient } from "../../apiClient";
 import { Avatar } from "../common";
@@ -59,22 +60,22 @@ export const ChatOverlay = ({ user, onClose }) => {
     return (
         <div style={{
             position: "fixed", bottom: 90, right: 24, width: 400, height: 600,
-            background: "white", borderRadius: 12, boxShadow: "0 10px 40px rgba(0,0,0,0.15)",
+            background: C.bgCard, borderRadius: 12, boxShadow: "0 10px 40px rgba(0,0,0,0.15)",
             display: "flex", flexDirection: "column", overflow: "hidden", zIndex: 1000,
             border: "1px solid var(--color-border-default)", animation: "fadeIn .2s ease-out"
         }}>
             {/* Header */}
-            <div style={{ background: "var(--color-primary)", color: "white", padding: "16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ background: "var(--color-primary)", color: C.bgCard, padding: "16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                         <Sparkles size={16} />
                     </div>
                     <div>
-                        <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>HR Copilot</h3>
-                        <p style={{ margin: 0, fontSize: 12, opacity: 0.9 }}>Luôn sẵn sàng hỗ trợ</p>
+                        <h3 style={{ margin: 0, fontSize: 'calc(16px * var(--text-scale, 1))', fontWeight: 600 }}>Trợ lý HR</h3>
+                        <p style={{ margin: 0, fontSize: 'calc(12px * var(--text-scale, 1))', opacity: 0.9 }}>Luôn sẵn sàng hỗ trợ</p>
                     </div>
                 </div>
-                <button onClick={onClose} style={{ background: "none", border: "none", color: "white", cursor: "pointer", opacity: 0.8 }}><X size={20} /></button>
+                <button onClick={onClose} style={{ background: "none", border: "none", color: C.bgCard, cursor: "pointer", opacity: 0.8 }}><X size={20} /></button>
             </div>
 
             {/* Messages */}
@@ -87,16 +88,16 @@ export const ChatOverlay = ({ user, onClose }) => {
                             </div>
                         )}
                         <div style={{
-                            background: m.role === "user" ? "var(--color-primary)" : "white",
-                            color: m.role === "user" ? "white" : "var(--color-text-primary)",
+                            background: m.role === "user" ? "var(--color-primary)" : C.bgCard,
+                            color: m.role === "user" ? C.bgCard : "var(--color-text-primary)",
                             padding: "12px 16px", borderRadius: 12, border: m.role === "user" ? "none" : "1px solid var(--color-border-default)",
-                            maxWidth: "85%", fontSize: 14, lineHeight: 1.5,
+                            maxWidth: "85%", fontSize: 'calc(14px * var(--text-scale, 1))', lineHeight: 1.5,
                             borderTopRightRadius: m.role === "user" ? 4 : 12, borderTopLeftRadius: m.role === "assistant" ? 4 : 12,
                             boxShadow: "0 1px 2px rgba(0,0,0,0.05)"
                         }}>
                             <div style={{ whiteSpace: "pre-wrap" }} dangerouslySetInnerHTML={{ __html: m.content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') }} />
                             {m.sources?.length > 0 && (
-                                <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--color-border-subtle)", fontSize: 12, color: "var(--color-text-secondary)" }}>
+                                <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--color-border-subtle)", fontSize: 'calc(12px * var(--text-scale, 1))', color: "var(--color-text-secondary)" }}>
                                     Nguồn: {m.sources.join(", ")}
                                 </div>
                             )}
@@ -106,7 +107,7 @@ export const ChatOverlay = ({ user, onClose }) => {
                 {loading && (
                     <div style={{ display: "flex", gap: 12 }}>
                         <div style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--color-primary-soft)", display: "flex", alignItems: "center", justifyContent: "center" }}><Sparkles size={16} color="var(--color-primary)" /></div>
-                        <div style={{ background: "white", padding: "12px 16px", borderRadius: 12, border: "1px solid var(--color-border-default)", display: "flex", alignItems: "center", gap: 4 }}>
+                        <div style={{ background: C.bgCard, padding: "12px 16px", borderRadius: 12, border: "1px solid var(--color-border-default)", display: "flex", alignItems: "center", gap: 4 }}>
                             <span className="dot-typing" style={{ width: 6, height: 6, background: "var(--color-text-tertiary)", borderRadius: "50%", animation: "blink 1s infinite" }}></span>
                             <span className="dot-typing" style={{ width: 6, height: 6, background: "var(--color-text-tertiary)", borderRadius: "50%", animation: "blink 1s infinite .2s" }}></span>
                             <span className="dot-typing" style={{ width: 6, height: 6, background: "var(--color-text-tertiary)", borderRadius: "50%", animation: "blink 1s infinite .4s" }}></span>
@@ -117,27 +118,28 @@ export const ChatOverlay = ({ user, onClose }) => {
             </div>
 
             {/* Input */}
-            <div style={{ padding: 16, background: "white", borderTop: "1px solid var(--color-border-default)" }}>
+            <div style={{ padding: 16, background: C.bgCard, borderTop: "1px solid var(--color-border-default)" }}>
                 <div style={{ display: "flex", gap: 8 }}>
                     <input
                         value={input}
                         onChange={e => setInput(e.target.value)}
                         onKeyDown={e => e.key === "Enter" && send()}
                         placeholder="Hỏi AI bất kỳ điều gì..."
-                        style={{ flex: 1, padding: "10px 16px", borderRadius: 20, border: "1px solid var(--color-border-default)", outline: "none", fontSize: 14, background: "var(--color-bg-page)" }}
+                        style={{ flex: 1, padding: "10px 16px", borderRadius: 20, border: "1px solid var(--color-border-default)", outline: "none", fontSize: 'calc(14px * var(--text-scale, 1))', background: "var(--color-bg-page)" }}
                         disabled={loading}
                     />
                     <button onClick={send} disabled={!input.trim() || loading} style={{
                         width: 40, height: 40, borderRadius: "50%", border: "none",
                         background: input.trim() ? "var(--color-primary)" : "var(--color-bg-subtle)",
-                        color: input.trim() ? "white" : "var(--color-text-tertiary)",
+                        color: input.trim() ? C.bgCard : "var(--color-text-tertiary)",
                         display: "flex", alignItems: "center", justifyContent: "center", cursor: input.trim() ? "pointer" : "default", transition: "all .2s"
                     }}>
                         <Send size={18} style={{ marginLeft: 2 }} />
                     </button>
                 </div>
             </div>
-            <style dangerouslySetInnerHTML={{ __html: `
+            <style dangerouslySetInnerHTML={{
+                __html: `
                 @keyframes blink { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
             `}} />
         </div>

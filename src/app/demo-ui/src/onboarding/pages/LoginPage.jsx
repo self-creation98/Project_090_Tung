@@ -1,3 +1,4 @@
+import { C } from "../theme";
 import { useState } from "react";
 
 export const LoginPage = ({ onLogin, loading, error }) => {
@@ -11,7 +12,7 @@ export const LoginPage = ({ onLogin, loading, error }) => {
         <div style={{
             minHeight: "100vh",
             display: "flex",
-            background: "#f8fafc",
+            background: C.bg,
             position: "relative",
             overflow: "hidden",
             fontFamily: "'Plus Jakarta Sans', sans-serif"
@@ -58,11 +59,11 @@ export const LoginPage = ({ onLogin, loading, error }) => {
             <div style={{ position: "absolute", top: 28, left: 32, display: "flex", alignItems: "center", gap: 10, zIndex: 10 }}>
                 <div style={{
                     width: 36, height: 36, borderRadius: 10,
-                    background: "#ffffff", border: "1px solid #e2e8f0",
+                    background: C.bgCard, border: `1px solid ${C.border}`,
                     display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: 18, boxShadow: "0 1px 3px rgba(0,0,0,.06)",
+                    fontSize: 'calc(18px * var(--text-scale, 1))', boxShadow: "0 1px 3px rgba(0,0,0,.06)",
                 }}>🚀</div>
-                <span style={{ fontSize: 16, fontWeight: 700, color: "#1e293b", letterSpacing: "-0.02em" }}>OnBoard AI</span>
+                <span style={{ fontSize: 'calc(16px * var(--text-scale, 1))', fontWeight: 700, color: C.text, letterSpacing: "-0.02em" }}>OnBoard AI</span>
             </div>
 
             {/* Decorative arcs */}
@@ -83,7 +84,7 @@ export const LoginPage = ({ onLogin, loading, error }) => {
                     <div>
 
                         <h1 style={{
-                            fontSize: 48, fontWeight: 800, color: "#1d4ed8",
+                            fontSize: 'calc(48px * var(--text-scale, 1))', fontWeight: 800, color: "#1d4ed8",
                             lineHeight: 1.15, letterSpacing: "-0.04em", marginBottom: 16, marginTop: 60,
                             WebkitTextFillColor: "initial", background: "none",
                         }}>
@@ -91,7 +92,7 @@ export const LoginPage = ({ onLogin, loading, error }) => {
                         </h1>
 
                         <p style={{
-                            fontSize: 16, color: "#64748b", lineHeight: 1.7, marginBottom: 36,
+                            fontSize: 'calc(16px * var(--text-scale, 1))', color: C.textMid, lineHeight: 1.7, marginBottom: 36,
                         }}>
                             Tự động hóa Onboarding — Trải nghiệm thông minh, kết nối liền mạch.
                         </p>
@@ -138,20 +139,20 @@ export const LoginPage = ({ onLogin, loading, error }) => {
                                 width: 50, height: 50, borderRadius: 14,
                                 background: "#f0f9ff", border: "1px solid #e0f2fe",
                                 display: "flex", alignItems: "center", justifyContent: "center",
-                                fontSize: 24,
+                                fontSize: 'calc(24px * var(--text-scale, 1))',
                             }}>🚀</div>
                         </div>
 
                         <div style={{ textAlign: "center", marginBottom: 28 }}>
-                            <h2 style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", letterSpacing: "-0.05em", marginBottom: 6 }}>Đăng nhập</h2>
-                            <p style={{ fontSize: 14, color: "#475569", lineHeight: 1.6, opacity: 0.65, letterSpacing: "-0.01em" }}>Đăng nhập bằng tài khoản công ty</p>
+                            <h2 style={{ fontSize: 'calc(24px * var(--text-scale, 1))', fontWeight: 800, color: C.text, letterSpacing: "-0.05em", marginBottom: 6 }}>Đăng nhập</h2>
+                            <p style={{ fontSize: 'calc(14px * var(--text-scale, 1))', color: C.textMid, lineHeight: 1.6, opacity: 0.65, letterSpacing: "-0.01em" }}>Đăng nhập bằng tài khoản công ty</p>
                         </div>
 
                         {error && (
                             <div style={{
-                                background: "#fef2f2", border: "1px solid #fecaca",
+                                background: C.dangerBg, border: "1px solid #fecaca",
                                 borderRadius: 10, padding: "10px 14px",
-                                fontSize: 13, color: "#dc2626", marginBottom: 18,
+                                fontSize: 'calc(13px * var(--text-scale, 1))', color: "#dc2626", marginBottom: 18,
                                 fontWeight: 600, display: "flex", gap: 8, alignItems: "center",
                             }}>
                                 <span>⚠</span> {error}
@@ -160,47 +161,47 @@ export const LoginPage = ({ onLogin, loading, error }) => {
 
                         {/* Email */}
                         <div style={{ marginBottom: 16 }}>
-                            <label htmlFor="login-email" style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6, textAlign: "left" }}>Email công ty</label>
+                            <label htmlFor="login-email" style={{ display: "block", fontSize: 'calc(13px * var(--text-scale, 1))', fontWeight: 600, color: "#334155", marginBottom: 6, textAlign: "left" }}>Email công ty</label>
                             <div style={{ position: "relative" }}>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={C.textLight} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                                 <input
                                     id="login-email"
                                     type="email" value={email} onChange={e => setEmail(e.target.value)}
                                     placeholder="Nhập email của bạn"
                                     style={{
-                                        width: "100%", padding: "12px 14px 12px 40px", fontSize: 14,
-                                        background: "#f8fafc", border: "1px solid #e2e8f0",
-                                        borderRadius: 10, color: "#1e293b", outline: "none",
+                                        width: "100%", padding: "12px 14px 12px 40px", fontSize: 'calc(14px * var(--text-scale, 1))',
+                                        background: C.bg, border: `1px solid ${C.border}`,
+                                        borderRadius: 10, color: C.text, outline: "none",
                                         transition: "border-color .15s, box-shadow .15s",
                                     }}
                                     onFocus={e => { e.target.style.borderColor = "#93c5fd"; e.target.style.boxShadow = "0 0 0 3px rgba(59,130,246,.08)"; }}
-                                    onBlur={e => { e.target.style.borderColor = "#e2e8f0"; e.target.style.boxShadow = "none"; }}
+                                    onBlur={e => { e.target.style.borderColor = C.border; e.target.style.boxShadow = "none"; }}
                                 />
                             </div>
                         </div>
 
                         {/* Password */}
                         <div style={{ marginBottom: 20 }}>
-                            <label htmlFor="login-password" style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6, textAlign: "left" }}>Mật khẩu</label>
+                            <label htmlFor="login-password" style={{ display: "block", fontSize: 'calc(13px * var(--text-scale, 1))', fontWeight: 600, color: "#334155", marginBottom: 6, textAlign: "left" }}>Mật khẩu</label>
                             <div style={{ position: "relative" }}>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={C.textLight} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                                 <input
                                     id="login-password"
                                     type={showPass ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)}
                                     onKeyDown={e => e.key === "Enter" && canSubmit && onLogin(email, password)}
                                     placeholder="Nhập mật khẩu"
                                     style={{
-                                        width: "100%", padding: "12px 44px 12px 40px", fontSize: 14,
-                                        background: "#f8fafc", border: "1px solid #e2e8f0",
-                                        borderRadius: 10, color: "#1e293b", outline: "none",
+                                        width: "100%", padding: "12px 44px 12px 40px", fontSize: 'calc(14px * var(--text-scale, 1))',
+                                        background: C.bg, border: `1px solid ${C.border}`,
+                                        borderRadius: 10, color: C.text, outline: "none",
                                         transition: "border-color .15s, box-shadow .15s",
                                     }}
                                     onFocus={e => { e.target.style.borderColor = "#93c5fd"; e.target.style.boxShadow = "0 0 0 3px rgba(59,130,246,.08)"; }}
-                                    onBlur={e => { e.target.style.borderColor = "#e2e8f0"; e.target.style.boxShadow = "none"; }}
+                                    onBlur={e => { e.target.style.borderColor = C.border; e.target.style.boxShadow = "none"; }}
                                 />
                                 <button onClick={() => setShowPass(p => !p)} style={{
                                     position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)",
-                                    background: "none", border: "none", color: "#94a3b8",
+                                    background: "none", border: "none", color: C.textLight,
                                     padding: 0, cursor: "pointer", display: "flex", alignItems: "center"
                                 }}>
                                     {showPass ? (
@@ -215,9 +216,9 @@ export const LoginPage = ({ onLogin, loading, error }) => {
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
                             <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
                                 <input type="checkbox" style={{ cursor: "pointer", width: 16, height: 16, accentColor: "#1d4ed8" }} />
-                                <span style={{ fontSize: 13, color: "#475569", fontWeight: 500 }}>Ghi nhớ đăng nhập</span>
+                                <span style={{ fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textMid, fontWeight: 500 }}>Ghi nhớ đăng nhập</span>
                             </label>
-                            <span style={{ fontSize: 13, color: "#1d4ed8", fontWeight: 600, cursor: "pointer" }}>Quên mật khẩu?</span>
+                            <span style={{ fontSize: 'calc(13px * var(--text-scale, 1))', color: "#1d4ed8", fontWeight: 600, cursor: "pointer" }}>Quên mật khẩu?</span>
                         </div>
 
                         <button
@@ -227,7 +228,7 @@ export const LoginPage = ({ onLogin, loading, error }) => {
                             style={{
                                 width: "100%", padding: "13px",
                                 border: "none", borderRadius: 12,
-                                color: "#ffffff", fontSize: 16, fontWeight: 700,
+                                color: C.bgCard, fontSize: 'calc(16px * var(--text-scale, 1))', fontWeight: 700,
                                 display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                             }}
                         >
@@ -237,9 +238,9 @@ export const LoginPage = ({ onLogin, loading, error }) => {
 
                         {/* Divider */}
                         <div style={{ display: "flex", alignItems: "center", margin: "24px 0 16px" }}>
-                            <div style={{ flex: 1, height: 1, background: "#e2e8f0" }}></div>
-                            <span style={{ padding: "0 12px", fontSize: 13, color: "#94a3b8", fontWeight: 500 }}>Hoặc</span>
-                            <div style={{ flex: 1, height: 1, background: "#e2e8f0" }}></div>
+                            <div style={{ flex: 1, height: 1, background: C.border }}></div>
+                            <span style={{ padding: "0 12px", fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textLight, fontWeight: 500 }}>Hoặc</span>
+                            <div style={{ flex: 1, height: 1, background: C.border }}></div>
                         </div>
 
                         {/* Google SSO Button */}
@@ -248,21 +249,21 @@ export const LoginPage = ({ onLogin, loading, error }) => {
                             type="button"
                             style={{
                                 width: "100%", padding: "12px",
-                                background: "#ffffff",
-                                border: "1px solid #e2e8f0", borderRadius: 12,
-                                color: "#334155", fontSize: 14, fontWeight: 600,
+                                background: C.bgCard,
+                                border: `1px solid ${C.border}`, borderRadius: 12,
+                                color: "#334155", fontSize: 'calc(14px * var(--text-scale, 1))', fontWeight: 600,
                                 cursor: "pointer",
                                 display: "flex", alignItems: "center", justifyContent: "center", gap: 12,
                                 transition: "all .2s ease",
                                 boxShadow: "0 1px 2px rgba(0,0,0,.05)",
                             }}
                             onMouseOver={(e) => {
-                                e.currentTarget.style.background = "#f8fafc";
-                                e.currentTarget.style.borderColor = "#cbd5e1";
+                                e.currentTarget.style.background = C.bg;
+                                e.currentTarget.style.borderColor = C.border;
                             }}
                             onMouseOut={(e) => {
-                                e.currentTarget.style.background = "#ffffff";
-                                e.currentTarget.style.borderColor = "#e2e8f0";
+                                e.currentTarget.style.background = C.bgCard;
+                                e.currentTarget.style.borderColor = C.border;
                             }}
                         >
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -279,10 +280,10 @@ export const LoginPage = ({ onLogin, loading, error }) => {
 
             {/* Footer */}
             <div style={{ position: "absolute", bottom: 20, left: 0, right: 0, textAlign: "center" }}>
-                <p style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>
+                <p style={{ fontSize: 'calc(12px * var(--text-scale, 1))', color: C.textLight, marginBottom: 4 }}>
                     © 2026 OnBoard AI · AI-Powered Onboarding Platform
                 </p>
-                <p style={{ fontSize: 12, color: "#64748b" }}>
+                <p style={{ fontSize: 'calc(12px * var(--text-scale, 1))', color: C.textMid }}>
                     Gặp sự cố đăng nhập? <a href="#" onClick={e => e.preventDefault()} style={{ color: "#1d4ed8", textDecoration: "none", fontWeight: 500 }}>Liên hệ IT/Admin</a>
                 </p>
             </div>

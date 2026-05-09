@@ -1,3 +1,4 @@
+import { C } from "../../../theme";
 import React, { useState } from "react";
 import { EmployeeAvatar } from "../EmployeeAvatar";
 import { HealthPill } from "../HealthPill";
@@ -12,7 +13,7 @@ const EmployeeCard = ({ emp, isHR, onShowDetail, onOpenFull, doAction, actionLoa
     const [hover, setHover] = useState(false);
 
     let borderTopColor = "transparent";
-    let bg = "white";
+    let bg = C.bgCard;
     if (emp.health_score === "yellow") borderTopColor = "#F59E0B";
     else if (emp.health_score === "red") {
         borderTopColor = "#EF4444";
@@ -27,14 +28,14 @@ const EmployeeCard = ({ emp, isHR, onShowDetail, onOpenFull, doAction, actionLoa
             style={{
                 background: bg,
                 border: "1px solid #E5E7EB",
-                borderTop: `3px solid ${borderTopColor !== "transparent" ? borderTopColor : "#E5E7EB"}`,
+                borderTop: `3px solid ${borderTopColor !== "transparent" ? borderTopColor : C.border}`,
                 borderRadius: 12,
                 padding: 20,
                 cursor: "pointer",
                 boxShadow: hover ? "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)" : "none",
                 transform: hover ? "translateY(-2px)" : "none",
                 transition: "all 200ms ease",
-                borderColor: hover && borderTopColor === "transparent" ? "#A5B4FC" : "#E5E7EB"
+                borderColor: hover && borderTopColor === "transparent" ? "#A5B4FC" : C.border
             }}
         >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -45,14 +46,14 @@ const EmployeeCard = ({ emp, isHR, onShowDetail, onOpenFull, doAction, actionLoa
             </div>
             
             <div style={{ marginTop: 12 }}>
-                <h3 onClick={(e) => { e.stopPropagation(); onOpenFull(emp.id); }} style={{ fontSize: 16, fontWeight: 600, color: "#111827", margin: 0, cursor: "pointer", transition: "color 150ms ease" }} onMouseEnter={e => e.currentTarget.style.color = "#4F46E5"} onMouseLeave={e => e.currentTarget.style.color = "#111827"}>{emp.full_name}</h3>
-                <p style={{ fontSize: 13, color: "#4B5563", marginTop: 4, margin: 0 }}>{capitalize(emp.role)} · {capitalize(emp.department)}</p>
+                <h3 onClick={(e) => { e.stopPropagation(); onOpenFull(emp.id); }} style={{ fontSize: 'calc(16px * var(--text-scale, 1))', fontWeight: 600, color: C.text, margin: 0, cursor: "pointer", transition: "color 150ms ease" }} onMouseEnter={e => e.currentTarget.style.color = C.navy} onMouseLeave={e => e.currentTarget.style.color = C.text}>{emp.full_name}</h3>
+                <p style={{ fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textMid, marginTop: 4, margin: 0 }}>{capitalize(emp.role)} · {capitalize(emp.department)}</p>
             </div>
 
             <div style={{ marginTop: 16 }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
                     <StatusBadge status={emp.onboarding_status} />
-                    <span style={{ fontSize: 12, color: "#6B7280" }}>Ngày {Math.round((emp.completion_percentage || 0) * 30 / 100)}/30</span>
+                    <span style={{ fontSize: 'calc(12px * var(--text-scale, 1))', color: C.textMid }}>Ngày {Math.round((emp.completion_percentage || 0) * 30 / 100)}/30</span>
                 </div>
                 <ProgressIndicator percentage={emp.completion_percentage} height={8} />
             </div>
@@ -61,14 +62,14 @@ const EmployeeCard = ({ emp, isHR, onShowDetail, onOpenFull, doAction, actionLoa
 
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <Calendar size={14} color="#9CA3AF" />
-                    <span style={{ fontSize: 13, color: "#4B5563" }} title={emp.start_date}>{formatRelativeTime(emp.start_date)}</span>
+                    <Calendar size={14} color={C.textLight} />
+                    <span style={{ fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textMid }} title={emp.start_date}>{formatRelativeTime(emp.start_date)}</span>
                 </div>
                 {emp.buddy_name && (
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <User size={14} color="#9CA3AF" />
-                        <span style={{ fontSize: 13, color: "#4B5563" }}>
-                            Buddy: <span style={{ color: "#374151" }}>{emp.buddy_name}</span>
+                        <User size={14} color={C.textLight} />
+                        <span style={{ fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textMid }}>
+                            Buddy: <span style={{ color: C.text }}>{emp.buddy_name}</span>
                         </span>
                     </div>
                 )}

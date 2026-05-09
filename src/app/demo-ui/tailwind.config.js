@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: ['class', '[data-theme="dark"]'],
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     // ─── Typography ───
@@ -16,16 +17,16 @@ module.exports = {
       mono: ["JetBrains Mono", "Fira Code", "monospace"],
     },
     fontSize: {
-      "2xs": ["0.625rem", { lineHeight: "0.875rem" }],   // 10px
-      xs: ["0.75rem", { lineHeight: "1rem" }],            // 12px
-      sm: ["0.8125rem", { lineHeight: "1.25rem" }],       // 13px
-      base: ["0.875rem", { lineHeight: "1.375rem" }],     // 14px — default body
-      md: ["0.9375rem", { lineHeight: "1.5rem" }],        // 15px
-      lg: ["1.0625rem", { lineHeight: "1.625rem" }],      // 17px
-      xl: ["1.25rem", { lineHeight: "1.75rem" }],         // 20px — h3
-      "2xl": ["1.5rem", { lineHeight: "2rem" }],          // 24px — h2
-      "3xl": ["1.875rem", { lineHeight: "2.25rem" }],     // 30px — h1
-      "4xl": ["2.25rem", { lineHeight: "2.5rem" }],       // 36px — hero
+      "2xs": ["calc(0.625rem * var(--text-scale, 1))", { lineHeight: "0.875rem" }],   // 10px
+      xs: ["calc(0.75rem * var(--text-scale, 1))", { lineHeight: "1rem" }],            // 12px
+      sm: ["calc(0.8125rem * var(--text-scale, 1))", { lineHeight: "1.25rem" }],       // 13px
+      base: ["calc(0.875rem * var(--text-scale, 1))", { lineHeight: "1.375rem" }],     // 14px — default body
+      md: ["calc(0.9375rem * var(--text-scale, 1))", { lineHeight: "1.5rem" }],        // 15px
+      lg: ["calc(1.0625rem * var(--text-scale, 1))", { lineHeight: "1.625rem" }],      // 17px
+      xl: ["calc(1.25rem * var(--text-scale, 1))", { lineHeight: "1.75rem" }],         // 20px — h3
+      "2xl": ["calc(1.5rem * var(--text-scale, 1))", { lineHeight: "2rem" }],          // 24px — h2
+      "3xl": ["calc(1.875rem * var(--text-scale, 1))", { lineHeight: "2.25rem" }],     // 30px — h1
+      "4xl": ["calc(2.25rem * var(--text-scale, 1))", { lineHeight: "2.5rem" }],       // 36px — hero
     },
 
     extend: {

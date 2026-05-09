@@ -1,19 +1,20 @@
 import { useState } from "react";
 import { Avatar } from "./common";
-import { LayoutDashboard, Users, ClipboardList, BookOpen, Activity, Lightbulb, Bell, MoreVertical, LogOut, Settings, Palette, ChevronLeft, ChevronRight, Gamepad2, Sparkles, MessageSquare } from "lucide-react";
+import { LayoutDashboard, Users, ClipboardList, BookOpen, Activity, Lightbulb, Bell, MoreVertical, LogOut, Settings, Palette, ChevronLeft, ChevronRight, Gamepad2, Sparkles, MessageSquare, X } from "lucide-react";
+import { C } from "../theme";
 
 const MENU = [
-    { id: "dashboard", icon: LayoutDashboard, label: "Dashboard", roles: ["hr_admin", "quan_ly"], group: "QUẢN LÝ" },
+    { id: "dashboard", icon: LayoutDashboard, label: "Bảng điều khiển", roles: ["hr_admin", "quan_ly"], group: "QUẢN LÝ" },
     { id: "employees", icon: Users, label: "Nhân viên", roles: ["hr_admin"], group: "QUẢN LÝ" },
     { id: "team", icon: Users, label: "Đội nhóm của tôi", roles: ["quan_ly"], group: "QUẢN LÝ" },
-    { id: "preboarding_admin", icon: ClipboardList, label: "Preboarding", roles: ["hr_admin"], group: "QUẢN LÝ" },
-    
-    { id: "knowledge", icon: BookOpen, label: "Knowledge Base", roles: ["hr_admin"], group: "KIẾN THỨC & AI" },
+    { id: "preboarding_admin", icon: ClipboardList, label: "Hồ sơ", roles: ["hr_admin"], group: "QUẢN LÝ" },
+
+    { id: "knowledge", icon: BookOpen, label: "Cơ sở tri thức", roles: ["hr_admin"], group: "KIẾN THỨC & AI" },
     { id: "bottleneck", icon: Activity, label: "Phân tích nghẽn", roles: ["hr_admin"], group: "KIẾN THỨC & AI" },
-    { id: "content_gaps", icon: Lightbulb, label: "Content Gaps", roles: ["hr_admin"], group: "KIẾN THỨC & AI" },
-    
+    { id: "content_gaps", icon: Lightbulb, label: "Khoảng trống nội dung", roles: ["hr_admin"], group: "KIẾN THỨC & AI" },
+
     { id: "reminders", icon: Bell, label: "Nhắc nhở", roles: ["hr_admin"], group: "THÔNG BÁO" },
-    
+
     { id: "welcome", icon: LayoutDashboard, label: "Trang chủ", roles: ["nhan_vien_moi"] },
     { id: "checklist", icon: ClipboardList, label: "Checklist của tôi", roles: ["nhan_vien_moi", "quan_ly"] },
     { id: "preboarding", icon: ClipboardList, label: "Hồ sơ giấy tờ", roles: ["nhan_vien_moi"] },
@@ -21,25 +22,14 @@ const MENU = [
 ];
 
 const LogoSvg = () => (
-    <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <linearGradient id="brandGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#7C7CF7" />
-                <stop offset="1" stopColor="#7EE8E8" />
-            </linearGradient>
-        </defs>
-        <rect width="32" height="32" rx="8" fill="url(#brandGrad)" />
-        <path d="M11 12H15C16.6569 12 18 13.3431 18 15V17C18 18.6569 16.6569 20 15 20H11V12Z" fill="white" stroke="white" strokeWidth="2" strokeLinejoin="round"/>
-        <path d="M21 12V20" stroke="white" strokeWidth="2.5" strokeLinecap="round" />
-        <circle cx="21" cy="22.5" r="1.5" fill="white" />
-    </svg>
+    <span style={{ fontSize: 'calc(16px * var(--text-scale, 1))' }}>🚀</span>
 );
 
-export const Sidebar = ({ active, onNav, user, onLogout, checklistProgress, collapsed, onToggleCollapse }) => {
+export const Sidebar = ({ active, onNav, user, onLogout, checklistProgress, collapsed, onToggleCollapse, isMobile, mobileOpen, onCloseMobile }) => {
     const [profileOpen, setProfileOpen] = useState(false);
 
     let allowed = MENU.filter(menu => menu.roles.includes(user?.vai_tro));
-    
+
     allowed = allowed.map(m => {
         if (m.id === "team") return { ...m, id: "employees" };
         if (m.id === "preboarding_admin") return { ...m, id: "preboarding" };
@@ -48,12 +38,13 @@ export const Sidebar = ({ active, onNav, user, onLogout, checklistProgress, coll
 
     const isNewHire = user?.vai_tro === "nhan_vien_moi";
     const roleLabel = { hr_admin: "HR Admin", quan_ly: "Quản lý", nhan_vien_moi: "Nhân viên mới", it_admin: "IT Admin" };
-    
+
     const nvTotal = checklistProgress?.total ?? 5;
     const nvDone = checklistProgress?.done ?? 2;
     const checklistRemaining = nvTotal - nvDone;
-    
-    const sidebarWidth = collapsed ? 68 : 256;
+
+    const effectiveCollapsed = isMobile ? false : collapsed;
+    const sidebarWidth = effectiveCollapsed ? 68 : 256;
 
     // Grouping for admins
     const groupedMenu = {};
@@ -69,57 +60,67 @@ export const Sidebar = ({ active, onNav, user, onLogout, checklistProgress, coll
     return (
         <aside style={{
             width: sidebarWidth,
-            background: isNewHire ? "#FAFBFF" : "#FAFBFC",
+            background: C.bg,
             minHeight: "100vh",
             display: "flex",
             flexDirection: "column",
             flexShrink: 0,
-            position: "sticky",
+            position: isMobile ? "fixed" : "sticky",
             top: 0,
+            left: 0,
             height: "100vh",
-            borderRight: "1px solid #e2e8f0",
-            transition: "width .2s ease",
-            overflow: "hidden",
+            borderRight: `1px solid ${C.border}`,
+            transition: "transform .3s ease, width .2s ease",
+            transform: isMobile ? (mobileOpen ? "translateX(0)" : "translateX(-100%)") : "none",
+            overflow: "visible",
             zIndex: 100
         }}>
             {/* Header / Logo */}
-            <div style={{ padding: collapsed ? "20px 14px 14px" : "32px 20px 20px", position: "relative" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: collapsed ? "center" : "flex-start" }}>
-                    <div style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", width: 32, height: 32, borderRadius: 8, background: "white", boxShadow: "0 1px 3px rgba(0,0,0,.06)", border: "1px solid #e2e8f0" }}>
+            <div style={{ padding: effectiveCollapsed ? "20px 14px 14px" : "32px 20px 20px", position: "relative" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: effectiveCollapsed ? "center" : "flex-start" }}>
+                    <div style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", width: 32, height: 32, borderRadius: 8, background: C.bgCard, boxShadow: "0 1px 3px rgba(0,0,0,.06)", border: `1px solid ${C.border}` }}>
                         <LogoSvg />
                     </div>
-                    {!collapsed && (
-                        <div style={{ flex: 1, display: "flex", alignItems: "center" }}>
-                            <p style={{ color: "#1e293b", fontWeight: 800, fontSize: 20, letterSpacing: "-0.03em", marginRight: 4 }}>OnBoard</p>
-                            <p style={{ 
-                                fontWeight: 800, 
-                                fontSize: 20, 
-                                letterSpacing: "-0.03em",
-                                background: "linear-gradient(135deg, #7C7CF7 0%, #06B6D4 100%)",
-                                WebkitBackgroundClip: "text",
-                                WebkitTextFillColor: "transparent"
-                            }}>AI</p>
+                    {!effectiveCollapsed && (
+                        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                            <div style={{ display: "flex", alignItems: "center" }}>
+                                <p style={{ color: C.text, fontWeight: 800, fontSize: 'calc(20px * var(--text-scale, 1))', letterSpacing: "-0.03em", marginRight: 4 }}>OnBoard</p>
+                                <p style={{
+                                    fontWeight: 800,
+                                    fontSize: 'calc(20px * var(--text-scale, 1))',
+                                    letterSpacing: "-0.03em",
+                                    background: "linear-gradient(135deg, #7C7CF7 0%, #06B6D4 100%)",
+                                    WebkitBackgroundClip: "text",
+                                    WebkitTextFillColor: "transparent"
+                                }}>AI</p>
+                            </div>
+                            {isMobile && (
+                                <button onClick={onCloseMobile} style={{ background: "transparent", border: "none", cursor: "pointer", color: C.textMid, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                    <X size={20} />
+                                </button>
+                            )}
                         </div>
                     )}
                 </div>
 
-                <button onClick={onToggleCollapse} style={{
-                    position: "absolute", right: collapsed ? "auto" : 12, left: collapsed ? "50%" : "auto", 
-                    top: collapsed ? 60 : 26, transform: collapsed ? "translateX(-50%)" : "none",
-                    background: "white", border: "1px solid #e2e8f0", borderRadius: "50%",
-                    width: 24, height: 24, display: "flex", alignItems: "center", justifyContent: "center",
-                    cursor: "pointer", color: "#64748b", boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
-                    transition: "all .15s", zIndex: 10
-                }} title={collapsed ? "Mở rộng" : "Thu gọn"}>
-                    {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-                </button>
+                {!isMobile && (
+                    <button onClick={onToggleCollapse} style={{
+                        position: "absolute", right: -12, top: 36,
+                        background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: "50%",
+                        width: 24, height: 24, display: "flex", alignItems: "center", justifyContent: "center",
+                        cursor: "pointer", color: C.textMid, boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
+                        transition: "all .15s", zIndex: 10
+                    }} title={effectiveCollapsed ? "Mở rộng" : "Thu gọn"}>
+                        {effectiveCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+                    </button>
+                )}
 
-                {isNewHire && !collapsed && (
+                {isNewHire && !effectiveCollapsed && (
                     <div style={{ marginTop: 32, padding: "0 4px" }}>
-                        <h2 style={{ fontSize: 16, fontWeight: 700, color: "#1e293b", lineHeight: 1.4 }}>
-                            Chào bạn,<br/>{user?.full_name} 👋
+                        <h2 style={{ fontSize: 'calc(16px * var(--text-scale, 1))', fontWeight: 700, color: C.text, lineHeight: 1.4 }}>
+                            Chào bạn,<br />{user?.full_name} 👋
                         </h2>
-                        <p style={{ fontSize: 13, color: "#64748b", marginTop: 8, lineHeight: 1.5 }}>
+                        <p style={{ fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textMid, marginTop: 8, lineHeight: 1.5 }}>
                             Hôm nay là <strong>Ngày {daysUntilStart > 0 ? daysUntilStart : 1}</strong> trong hành trình của bạn tại công ty.
                         </p>
                     </div>
@@ -127,43 +128,43 @@ export const Sidebar = ({ active, onNav, user, onLogout, checklistProgress, coll
             </div>
 
             {/* Navigation */}
-            <nav style={{ flex: 1, padding: collapsed ? "12px 8px" : "8px 12px", overflowY: "auto", display: "flex", flexDirection: "column", gap: isNewHire ? 4 : 0 }}>
+            <nav style={{ flex: 1, padding: effectiveCollapsed ? "12px 8px" : "8px 12px", overflowY: "auto", display: "flex", flexDirection: "column", gap: isNewHire ? 4 : 0 }}>
                 {isNewHire ? (
                     // New Hire minimal flat menu
                     allowed.map((item, idx) => {
                         const isActive = active === item.id;
                         const Icon = item.icon;
                         const badgeCount = item.id === "checklist" ? checklistRemaining : item.id === "preboarding" ? 1 : null;
-                        
+
                         return (
                             <div key={idx}>
-                                {item.dividerBefore && !collapsed && <div style={{ height: 1, background: "#e2e8f0", margin: "16px 12px" }} />}
-                                <button onClick={() => onNav(item.id)} title={collapsed ? item.label : undefined} style={{
+                                {item.dividerBefore && !effectiveCollapsed && <div style={{ height: 1, background: C.border, margin: "16px 12px" }} />}
+                                <button onClick={() => { onNav(item.id); if (isMobile) onCloseMobile(); }} title={effectiveCollapsed ? item.label : undefined} style={{
                                     width: "100%", display: "flex", alignItems: "center", gap: 12,
-                                    padding: collapsed ? "12px 0" : "10px 16px", borderRadius: 8, border: "none",
+                                    padding: effectiveCollapsed ? "12px 0" : "10px 16px", borderRadius: 8, border: "none",
                                     cursor: "pointer", background: isActive ? "linear-gradient(to right, #F5F3FF, #ECFEFF)" : "transparent",
-                                    color: isActive ? "#6d28d9" : "#475569",
-                                    fontWeight: isActive ? 600 : 500, fontSize: 15, lineHeight: 1.5,
+                                    color: isActive ? C.ai : C.textMid,
+                                    fontWeight: isActive ? 600 : 500, fontSize: 'calc(15px * var(--text-scale, 1))', lineHeight: 1.5,
                                     transition: "all .15s", textAlign: "left",
-                                    justifyContent: collapsed ? "center" : "flex-start",
+                                    justifyContent: effectiveCollapsed ? "center" : "flex-start",
                                     position: "relative"
                                 }} onMouseEnter={e => !isActive && (e.currentTarget.style.background = "rgba(99, 102, 241, 0.08)")} onMouseLeave={e => !isActive && (e.currentTarget.style.background = "transparent")}>
-                                    
-                                    {isActive && !collapsed && <div style={{ position: "absolute", left: 0, top: 6, bottom: 6, width: 3, background: "#7C7CF7", borderRadius: "0 4px 4px 0" }} />}
-                                    
-                                    <Icon size={18} strokeWidth={2} style={{ flexShrink: 0, color: isActive ? "#7C7CF7" : "#64748b" }} />
-                                    {!collapsed && <span style={{ flex: 1 }}>{item.label}</span>}
-                                    
-                                    {!collapsed && badgeCount > 0 && (
-                                        <span style={{ 
-                                            background: isActive ? "linear-gradient(135deg, #7C7CF7 0%, #06B6D4 100%)" : "#e2e8f0", 
-                                            color: isActive ? "white" : "#475569", 
-                                            fontSize: 11, fontWeight: 700, padding: "2px 6px", borderRadius: 12, minWidth: 20, textAlign: "center"
+
+                                    {isActive && !effectiveCollapsed && <div style={{ position: "absolute", left: 0, top: 6, bottom: 6, width: 3, background: "#7C7CF7", borderRadius: "0 4px 4px 0" }} />}
+
+                                    <Icon size={18} strokeWidth={2} style={{ flexShrink: 0, color: isActive ? "#7C7CF7" : C.textMid }} />
+                                    {!effectiveCollapsed && <span style={{ flex: 1 }}>{item.label}</span>}
+
+                                    {!effectiveCollapsed && badgeCount > 0 && (
+                                        <span style={{
+                                            background: isActive ? "linear-gradient(135deg, #7C7CF7 0%, #06B6D4 100%)" : C.border,
+                                            color: isActive ? C.bgCard : C.textMid,
+                                            fontSize: 'calc(11px * var(--text-scale, 1))', fontWeight: 700, padding: "2px 6px", borderRadius: 12, minWidth: 20, textAlign: "center"
                                         }}>
                                             {badgeCount}
                                         </span>
                                     )}
-                                    {!collapsed && item.id === "chat" && (
+                                    {!effectiveCollapsed && item.id === "chat" && (
                                         <Sparkles size={14} className="text-violet-500" />
                                     )}
                                 </button>
@@ -174,8 +175,8 @@ export const Sidebar = ({ active, onNav, user, onLogout, checklistProgress, coll
                     // Admin Grouped Menu
                     Object.entries(groupedMenu).map(([groupName, items], gIdx) => (
                         <div key={gIdx} style={{ display: "flex", flexDirection: "column", marginTop: gIdx > 0 ? 28 : 0 }}>
-                            {!collapsed && (
-                                <p style={{ fontSize: 12, color: "#64748b", fontWeight: 700, letterSpacing: "0.08em", padding: "0 16px 10px", textTransform: "uppercase" }}>
+                            {!effectiveCollapsed && (
+                                <p style={{ fontSize: 'calc(12px * var(--text-scale, 1))', color: C.textMid, fontWeight: 700, letterSpacing: "0.08em", padding: "0 16px 10px", textTransform: "uppercase" }}>
                                     {groupName}
                                 </p>
                             )}
@@ -183,19 +184,19 @@ export const Sidebar = ({ active, onNav, user, onLogout, checklistProgress, coll
                                 const isActive = active === item.id;
                                 const Icon = item.icon;
                                 return (
-                                    <button key={idx} onClick={() => onNav(item.id)} title={collapsed ? item.label : undefined} style={{
+                                    <button key={idx} onClick={() => { onNav(item.id); if (isMobile) onCloseMobile(); }} title={effectiveCollapsed ? item.label : undefined} style={{
                                         width: "100%", display: "flex", alignItems: "center", gap: 12,
-                                        padding: collapsed ? "10px 0" : "10px 16px", borderRadius: 8, border: "none",
-                                        cursor: "pointer", background: isActive ? "#F0F4FF" : "transparent",
-                                        color: isActive ? "#1e293b" : "#475569",
-                                        fontWeight: isActive ? 600 : 500, fontSize: 15, lineHeight: 1.5,
+                                        padding: effectiveCollapsed ? "10px 0" : "10px 16px", borderRadius: 8, border: "none",
+                                        cursor: "pointer", background: isActive ? C.navyFaint : "transparent",
+                                        color: isActive ? C.text : C.textMid,
+                                        fontWeight: isActive ? 600 : 500, fontSize: 'calc(15px * var(--text-scale, 1))', lineHeight: 1.5,
                                         marginBottom: 4, transition: "all .12s", textAlign: "left",
-                                        justifyContent: collapsed ? "center" : "flex-start",
+                                        justifyContent: effectiveCollapsed ? "center" : "flex-start",
                                         position: "relative"
                                     }} onMouseEnter={e => !isActive && (e.currentTarget.style.background = "rgba(99, 102, 241, 0.08)")} onMouseLeave={e => !isActive && (e.currentTarget.style.background = "transparent")}>
-                                        {isActive && !collapsed && <div style={{ position: "absolute", left: 0, top: 4, bottom: 4, width: 3, background: "#7C7CF7", borderRadius: "0 4px 4px 0" }} />}
-                                        <Icon size={18} strokeWidth={2} color={isActive ? "#7C7CF7" : "#64748b"} style={{ flexShrink: 0 }} />
-                                        {!collapsed && <span style={{ color: isActive ? "#7C7CF7" : "inherit" }}>{item.label}</span>}
+                                        {isActive && !effectiveCollapsed && <div style={{ position: "absolute", left: 0, top: 4, bottom: 4, width: 3, background: "#7C7CF7", borderRadius: "0 4px 4px 0" }} />}
+                                        <Icon size={18} strokeWidth={2} color={isActive ? "#7C7CF7" : C.textMid} style={{ flexShrink: 0 }} />
+                                        {!effectiveCollapsed && <span style={{ color: isActive ? C.navy : "inherit" }}>{item.label}</span>}
                                     </button>
                                 );
                             })}
@@ -206,69 +207,69 @@ export const Sidebar = ({ active, onNav, user, onLogout, checklistProgress, coll
 
             {/* Demo Mode minimal / footer */}
             {user?.vai_tro === "hr_admin" && (
-                <div style={{ padding: collapsed ? "0 8px 16px" : "0 16px 16px" }}>
-                    {!collapsed && <p style={{ fontSize: 12, color: "#b45309", fontWeight: 700, letterSpacing: "0.08em", padding: "0 16px 10px", textTransform: "uppercase" }}>DEMO TOOL</p>}
-                    <button onClick={() => onNav("mock_panel")} title={collapsed ? "Mock Panel" : undefined} style={{
+                <div style={{ padding: effectiveCollapsed ? "0 8px 16px" : "0 16px 16px" }}>
+                    {!effectiveCollapsed && <p style={{ fontSize: 'calc(12px * var(--text-scale, 1))', color: "#b45309", fontWeight: 700, letterSpacing: "0.08em", padding: "0 16px 10px", textTransform: "uppercase" }}>DEMO TOOL</p>}
+                    <button onClick={() => onNav("mock_panel")} title={effectiveCollapsed ? "Bảng kiểm thử" : undefined} style={{
                         width: "100%", display: "flex", alignItems: "center", gap: 12,
-                        padding: collapsed ? "8px 0" : "8px 16px", borderRadius: 8,
-                        border: "1px solid #FCD34D", cursor: "pointer",
-                        background: active === "mock_panel" ? "#fffbeb" : "transparent",
-                        color: "#b45309", fontWeight: 600, fontSize: 14,
+                        padding: effectiveCollapsed ? "8px 0" : "8px 16px", borderRadius: 8,
+                        border: `1px solid ${C.warnBorder}`, cursor: "pointer",
+                        background: active === "mock_panel" ? C.warnBg : "transparent",
+                        color: "#b45309", fontWeight: 600, fontSize: 'calc(14px * var(--text-scale, 1))',
                         transition: "all .12s", textAlign: "left",
-                        justifyContent: collapsed ? "center" : "flex-start"
+                        justifyContent: effectiveCollapsed ? "center" : "flex-start"
                     }} onMouseEnter={e => active !== "mock_panel" && (e.currentTarget.style.background = "rgba(252, 211, 77, 0.1)")} onMouseLeave={e => active !== "mock_panel" && (e.currentTarget.style.background = "transparent")}>
                         <Gamepad2 size={18} strokeWidth={2} color="#b45309" style={{ flexShrink: 0 }} />
-                        {!collapsed && "Mock Panel"}
+                        {!effectiveCollapsed && "Bảng kiểm thử"}
                     </button>
                 </div>
             )}
 
             {/* Premium User Profile */}
-            <div style={{ padding: collapsed ? "12px 8px" : "12px 16px", borderTop: "1px solid rgba(0,0,0,0.06)", background: isNewHire ? "#FAFBFF" : "white", position: "relative" }}>
-                {profileOpen && !collapsed && (
+            <div style={{ padding: effectiveCollapsed ? "12px 8px" : "12px 16px", borderTop: `1px solid ${C.border}`, background: "transparent", position: "relative" }}>
+                {profileOpen && !effectiveCollapsed && (
                     <div style={{
                         position: "absolute", bottom: "calc(100% + 8px)", left: 12, right: 12,
-                        background: "white", borderRadius: 10, padding: 6,
+                        background: C.bgCard, borderRadius: 10, padding: 6,
                         boxShadow: "0 10px 30px -10px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05)",
                         animation: "fadeIn .15s ease", zIndex: 20
                     }}>
-                        <button style={{ width: "100%", padding: "8px 10px", display: "flex", alignItems: "center", gap: 10, background: "transparent", border: "none", cursor: "pointer", fontSize: 13, color: "#475569", borderRadius: 6, textAlign: "left" }} onMouseEnter={e => e.currentTarget.style.background = "#f8fafc"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
+                        <button style={{ width: "100%", padding: "8px 10px", display: "flex", alignItems: "center", gap: 10, background: "transparent", border: "none", cursor: "pointer", fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textMid, borderRadius: 6, textAlign: "left" }} onMouseEnter={e => e.currentTarget.style.background = C.bg} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
                             <Settings size={15} /> Cài đặt tài khoản
                         </button>
-                        <button style={{ width: "100%", padding: "8px 10px", display: "flex", alignItems: "center", gap: 10, background: "transparent", border: "none", cursor: "pointer", fontSize: 13, color: "#475569", borderRadius: 6, textAlign: "left" }} onMouseEnter={e => e.currentTarget.style.background = "#f8fafc"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
+                        <button style={{ width: "100%", padding: "8px 10px", display: "flex", alignItems: "center", gap: 10, background: "transparent", border: "none", cursor: "pointer", fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textMid, borderRadius: 6, textAlign: "left" }} onMouseEnter={e => e.currentTarget.style.background = C.bg} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
                             <Palette size={15} /> Giao diện
                         </button>
-                        <div style={{ height: 1, background: "#f1f5f9", margin: "4px 0" }} />
-                        <button onClick={onLogout} style={{ width: "100%", padding: "8px 10px", display: "flex", alignItems: "center", gap: 10, background: "transparent", border: "none", cursor: "pointer", fontSize: 13, color: "#dc2626", fontWeight: 600, borderRadius: 6, textAlign: "left" }} onMouseEnter={e => e.currentTarget.style.background = "#fef2f2"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
+                        <div style={{ height: 1, background: C.borderLight, margin: "4px 0" }} />
+                        <button onClick={onLogout} style={{ width: "100%", padding: "8px 10px", display: "flex", alignItems: "center", gap: 10, background: "transparent", border: "none", cursor: "pointer", fontSize: 'calc(13px * var(--text-scale, 1))', color: "#dc2626", fontWeight: 600, borderRadius: 6, textAlign: "left" }} onMouseEnter={e => e.currentTarget.style.background = C.dangerBg} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
                             <LogOut size={15} /> Đăng xuất
                         </button>
                     </div>
                 )}
-                
-                <div 
-                    onClick={() => collapsed ? onLogout() : setProfileOpen(!profileOpen)}
-                    style={{ 
-                        display: "flex", alignItems: "center", gap: 12, 
-                        padding: collapsed ? "4px 0" : "6px", 
-                        borderRadius: 8, cursor: "pointer", 
-                        justifyContent: collapsed ? "center" : "space-between",
+
+                <div
+                    onClick={() => effectiveCollapsed ? onLogout() : setProfileOpen(!profileOpen)}
+                    style={{
+                        display: "flex", alignItems: "center", gap: 12,
+                        padding: effectiveCollapsed ? "4px 0" : "6px",
+                        borderRadius: 8, cursor: "pointer",
+                        justifyContent: effectiveCollapsed ? "center" : "space-between",
                         transition: "background .15s",
-                        margin: collapsed ? 0 : "-6px"
+                        margin: effectiveCollapsed ? 0 : "-6px"
                     }}
                     onMouseEnter={e => e.currentTarget.style.background = "rgba(0,0,0,0.03)"}
                     onMouseLeave={e => e.currentTarget.style.background = "transparent"}
-                    title={collapsed ? "Đăng xuất" : "Profile Settings"}
+                    title={effectiveCollapsed ? "Đăng xuất" : "Profile Settings"}
                 >
                     <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
                         <Avatar name={user?.full_name} size={36} />
-                        {!collapsed && (
+                        {!effectiveCollapsed && (
                             <div style={{ minWidth: 0 }}>
-                                <p style={{ color: "#1e293b", fontSize: 14, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", lineHeight: 1.2 }}>{user?.full_name || "NV Test"}</p>
-                                <p style={{ color: "#64748b", fontSize: 12, fontWeight: 400, marginTop: 2 }}>{roleLabel[user?.vai_tro] || user?.vai_tro} · Engineering</p>
+                                <p style={{ color: C.text, fontSize: 'calc(14px * var(--text-scale, 1))', fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", lineHeight: 1.2 }}>{user?.full_name || "NV Test"}</p>
+                                <p style={{ color: C.textMid, fontSize: 'calc(12px * var(--text-scale, 1))', fontWeight: 400, marginTop: 2 }}>{roleLabel[user?.vai_tro] || user?.vai_tro} · Engineering</p>
                             </div>
                         )}
                     </div>
-                    {!collapsed && <MoreVertical size={16} color="#94a3b8" />}
+                    {!effectiveCollapsed && <MoreVertical size={16} color={C.textLight} />}
                 </div>
             </div>
         </aside>

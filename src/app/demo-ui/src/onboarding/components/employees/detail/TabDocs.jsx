@@ -1,3 +1,4 @@
+import { C } from "../../../theme";
 import React from "react";
 import { FileText, Download, Eye, UploadCloud } from "lucide-react";
 
@@ -12,41 +13,41 @@ export function TabDocs({ emp }) {
     return (
         <div style={{ padding: "24px 0" }}>
             {/* Upload Zone */}
-            <div style={{ border: "2px dashed #D1D5DB", borderRadius: 12, padding: 40, textAlign: "center", background: "#F9FAFB", marginBottom: 32, cursor: "pointer", transition: "border-color 150ms ease" }} onMouseEnter={e => e.currentTarget.style.borderColor = "#6366F1"} onMouseLeave={e => e.currentTarget.style.borderColor = "#D1D5DB"}>
-                <div style={{ width: 48, height: 48, background: "#EEF2FF", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px", color: "#4F46E5" }}>
+            <div style={{ border: "2px dashed #D1D5DB", borderRadius: 12, padding: 40, textAlign: "center", background: C.bg, marginBottom: 32, cursor: "pointer", transition: "border-color 150ms ease" }} onMouseEnter={e => e.currentTarget.style.borderColor = C.navy} onMouseLeave={e => e.currentTarget.style.borderColor = C.border}>
+                <div style={{ width: 48, height: 48, background: C.navyFaint, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px", color: C.navy }}>
                     <UploadCloud size={24} />
                 </div>
-                <div style={{ fontSize: 16, fontWeight: 600, color: "#111827", marginBottom: 8 }}>Tải lên tài liệu mới</div>
-                <div style={{ fontSize: 14, color: "#6B7280" }}>Kéo thả file vào đây hoặc <span style={{ color: "#4F46E5", fontWeight: 500 }}>chọn file từ máy tính</span></div>
-                <div style={{ fontSize: 12, color: "#9CA3AF", marginTop: 8 }}>Hỗ trợ: PDF, JPG, PNG, DOCX (Max: 10MB)</div>
+                <div style={{ fontSize: 'calc(16px * var(--text-scale, 1))', fontWeight: 600, color: C.text, marginBottom: 8 }}>Tải lên tài liệu mới</div>
+                <div style={{ fontSize: 'calc(14px * var(--text-scale, 1))', color: C.textMid }}>Kéo thả file vào đây hoặc <span style={{ color: C.navy, fontWeight: 500 }}>chọn file từ máy tính</span></div>
+                <div style={{ fontSize: 'calc(12px * var(--text-scale, 1))', color: C.textLight, marginTop: 8 }}>Hỗ trợ: PDF, JPG, PNG, DOCX (Max: 10MB)</div>
             </div>
 
-            <h3 style={{ fontSize: 18, fontWeight: 700, color: "#111827", marginBottom: 24 }}>Tài liệu đã tải lên ({docs.length})</h3>
+            <h3 style={{ fontSize: 'calc(18px * var(--text-scale, 1))', fontWeight: 700, color: C.text, marginBottom: 24 }}>Tài liệu đã tải lên ({docs.length})</h3>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {docs.map(doc => (
-                    <div key={doc.id} style={{ border: "1px solid #E5E7EB", borderRadius: 12, overflow: "hidden", background: "white", boxShadow: "0 1px 2px rgba(0,0,0,0.05)", transition: "box-shadow 150ms ease" }} onMouseEnter={e => e.currentTarget.style.boxShadow = "0 4px 6px -1px rgba(0,0,0,0.1)"} onMouseLeave={e => e.currentTarget.style.boxShadow = "0 1px 2px rgba(0,0,0,0.05)"}>
+                    <div key={doc.id} style={{ border: "1px solid #E5E7EB", borderRadius: 12, overflow: "hidden", background: C.bgCard, boxShadow: "0 1px 2px rgba(0,0,0,0.05)", transition: "box-shadow 150ms ease" }} onMouseEnter={e => e.currentTarget.style.boxShadow = "0 4px 6px -1px rgba(0,0,0,0.1)"} onMouseLeave={e => e.currentTarget.style.boxShadow = "0 1px 2px rgba(0,0,0,0.05)"}>
                         {/* Thumbnail */}
-                        <div style={{ height: 140, background: "#F3F4F6", display: "flex", alignItems: "center", justifyContent: "center", borderBottom: "1px solid #E5E7EB", color: "#9CA3AF" }}>
+                        <div style={{ height: 140, background: C.bg, display: "flex", alignItems: "center", justifyContent: "center", borderBottom: "1px solid #E5E7EB", color: C.textLight }}>
                             <FileText size={48} strokeWidth={1.5} />
                         </div>
                         
                         {/* Info */}
                         <div style={{ padding: 16 }}>
-                            <div style={{ fontSize: 14, fontWeight: 500, color: "#111827", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginBottom: 4 }} title={doc.name}>
+                            <div style={{ fontSize: 'calc(14px * var(--text-scale, 1))', fontWeight: 500, color: C.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginBottom: 4 }} title={doc.name}>
                                 {doc.name}
                             </div>
-                            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#6B7280", marginBottom: 16 }}>
+                            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 'calc(12px * var(--text-scale, 1))', color: C.textMid, marginBottom: 16 }}>
                                 <span>{doc.date}</span>
                                 <span>{doc.size}</span>
                             </div>
                             
                             {/* Actions */}
                             <div style={{ display: "flex", gap: 8 }}>
-                                <button style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "6px 0", background: "white", border: "1px solid #D1D5DB", borderRadius: 6, fontSize: 13, fontWeight: 500, color: "#374151", cursor: "pointer" }} onMouseEnter={e => e.currentTarget.style.background = "#F9FAFB"} onMouseLeave={e => e.currentTarget.style.background = "white"}>
+                                <button style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "6px 0", background: C.bgCard, border: "1px solid #D1D5DB", borderRadius: 6, fontSize: 'calc(13px * var(--text-scale, 1))', fontWeight: 500, color: C.text, cursor: "pointer" }} onMouseEnter={e => e.currentTarget.style.background = C.bg} onMouseLeave={e => e.currentTarget.style.background = C.bgCard}>
                                     <Eye size={14} /> Xem
                                 </button>
-                                <button style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "6px 0", background: "white", border: "1px solid #D1D5DB", borderRadius: 6, fontSize: 13, fontWeight: 500, color: "#374151", cursor: "pointer" }} onMouseEnter={e => e.currentTarget.style.background = "#F9FAFB"} onMouseLeave={e => e.currentTarget.style.background = "white"}>
+                                <button style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "6px 0", background: C.bgCard, border: "1px solid #D1D5DB", borderRadius: 6, fontSize: 'calc(13px * var(--text-scale, 1))', fontWeight: 500, color: C.text, cursor: "pointer" }} onMouseEnter={e => e.currentTarget.style.background = C.bg} onMouseLeave={e => e.currentTarget.style.background = C.bgCard}>
                                     <Download size={14} /> Tải
                                 </button>
                             </div>

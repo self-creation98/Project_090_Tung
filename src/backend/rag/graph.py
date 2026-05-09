@@ -17,18 +17,14 @@ from tenacity import retry, stop_after_attempt, wait_exponential
 
 logger = logging.getLogger(__name__)
 
-# try:
-#     from nemoguardrails import LLMRails, RailsConfig
-#     NEMO_AVAILABLE = True
-# except ImportError as e:
-#     logger.warning(f"Failed to import nemoguardrails: {e}. Guardrails will be disabled.")
-#     NEMO_AVAILABLE = False
-#     LLMRails = None
-#     RailsConfig = None
-
-NEMO_AVAILABLE = False
-LLMRails = None
-RailsConfig = None
+try:
+    from nemoguardrails import LLMRails, RailsConfig
+    NEMO_AVAILABLE = True
+except ImportError as e:
+    logger.warning(f"Failed to import nemoguardrails: {e}. Guardrails will be disabled.")
+    NEMO_AVAILABLE = False
+    LLMRails = None
+    RailsConfig = None
 
 # Import FAQ Cache (lazy — avoids circular imports)
 _faq_cache = None
@@ -121,6 +117,8 @@ class AgentState(TypedDict):
     employee_id: str
     original_message: str
     normalized_message: str
+    contextualized_message: str
+    chat_history: List[Dict[str, str]]
     employee_context: Dict[str, Any]
 
     # FAQ Cache
@@ -144,6 +142,8 @@ class AgentState(TypedDict):
     
     # Waterfall / Timings
     timings: Dict[str, Dict[str, float]]  # {node_name: {start: float, end: float, duration: float}}
+    
+    lacks_info: bool             # NEW: Cờ đánh dấu nếu AI thiếu thông tin
 
 # ==========================================
 # Cấu trúc cho Typed Outputs
@@ -168,14 +168,18 @@ class DocumentRelevance(BaseModel):
 class GeneratorOutput(BaseModel):
     thought: str = Field(description="Suy nghĩ và phân tích dữ liệu trước khi trả lời.")
     answer: str = Field(description="Câu trả lời cuối cùng cho người dùng.")
+    lacks_info: bool = Field(description="Đánh dấu True nếu bạn không có đủ thông tin (tài liệu/ngữ cảnh) để trả lời chính xác câu hỏi và phải từ chối hoặc yêu cầu liên hệ HR. False nếu bạn có thể trả lời.")
 
 class QueryRewriteOutput(BaseModel):
     thought: str = Field(description="Phân tích tại sao cần viết lại câu hỏi.")
     new_query: str = Field(description="Câu hỏi đã được viết lại tối ưu.")
 
-class SentimentOutput(BaseModel):
+class NormalizeOutput(BaseModel):
     sentiment: Literal["positive", "neutral", "negative", "frustrated", "urgent"] = Field(
-        description="Phân tích sắc thái/cảm xúc của người dùng qua tin nhắn. 'positive' (tích cực), 'neutral' (trung lập), 'negative' (tiêu cực), 'frustrated' (bực bội), 'urgent' (khẩn cấp)."
+        description="Phân tích sắc thái/cảm xúc của người dùng qua tin nhắn."
+    )
+    contextualized_query: str = Field(
+        description="Câu hỏi đã được bổ sung ngữ cảnh từ chat history nếu cần (giải nghĩa đại từ như nó, kia, phần đó). Nếu đã đủ ngữ cảnh thì giữ nguyên."
     )
 
 # ==========================================
@@ -198,40 +202,63 @@ def record_timing(state: AgentState, node_name: str, start_time: float):
 # ==========================================
 
 async def normalize_input(state: AgentState) -> Dict[str, Any]:
-    """1. XỬ LÝ ĐẦU VÀO: Normalize text & Analyze Sentiment."""
+    """1. XỬ LÝ ĐẦU VÀO: Normalize text, Analyze Sentiment & Contextualize Query."""
     start = time.time()
-    logger.info("---NODE: NORMALIZE INPUT & SENTIMENT---")
+    logger.info("---NODE: NORMALIZE INPUT, SENTIMENT & CONTEXTUALIZE---")
     original = state.get("original_message", "")
     normalized = original.strip().lower()
+    chat_history = state.get("chat_history", [])
     
-    # Phân tích cảm xúc
+    # Chuẩn bị lịch sử chat (chỉ lấy role và content)
+    history_str = "Không có lịch sử."
+    if chat_history:
+        history_str = "\n".join([f"{msg['role'].capitalize()}: {msg['content']}" for msg in chat_history])
+
     try:
         prompt = ChatPromptTemplate.from_messages([
-            ("system", "Bạn là chuyên gia phân tích cảm xúc. Hãy xác định sắc thái của tin nhắn người dùng."),
-            ("user", "{question}")
+            ("system", 
+             "Bạn là trợ lý AI. Nhiệm vụ của bạn là:\n"
+             "1. Phân tích sắc thái (sentiment) của tin nhắn cuối cùng.\n"
+             "2. Dựa vào Chat History, nếu tin nhắn cuối cùng bị thiếu ngữ cảnh (ví dụ dùng đại từ 'nó', 'kia', 'cái đó') hoặc là một câu hỏi nối tiếp, "
+             "hãy viết lại nó thành một câu hỏi độc lập rõ ràng mang đầy đủ ngữ cảnh.\n"
+             "Nếu tin nhắn đã tự đủ ngữ cảnh, hãy giữ nguyên nội dung gốc.\n\n"
+             f"Chat History:\n{history_str}"),
+            ("user", "Tin nhắn cuối cùng: {question}")
         ])
-        chain = prompt | llm.with_structured_output(SentimentOutput)
+        chain = prompt | llm.with_structured_output(NormalizeOutput)
         res = await chain.ainvoke({"question": original})
+        
         sentiment = res.sentiment
+        contextualized = res.contextualized_query or original
         logger.info(f" > Sentiment detected: {sentiment}")
+        if contextualized != original:
+            logger.info(f" > Contextualized query: {contextualized}")
+            
     except Exception as e:
-        logger.warning(f" > Sentiment analysis failed: {e}")
+        logger.warning(f" > Normalize/Sentiment analysis failed: {e}")
         sentiment = "neutral"
+        contextualized = original
     
     # Initialize timings if not exists
     timings = state.get("timings") or {}
     end = time.time()
     timings["normalize_input"] = {"start": start, "end": end, "duration": round(end - start, 4)}
     
-    logger.info(f" > Normalize & Sentiment took {end - start:.4f}s")
-    return {"normalized_message": normalized, "sentiment": sentiment, "faq_cache_hit": False, "timings": timings}
+    logger.info(f" > Normalize & Contextualize took {end - start:.4f}s")
+    return {
+        "normalized_message": normalized, 
+        "contextualized_message": contextualized,
+        "sentiment": sentiment, 
+        "faq_cache_hit": False, 
+        "timings": timings
+    }
 
 
 async def faq_cache_check(state: AgentState) -> Dict[str, Any]:
     """1b. FAQ CACHE CHECK: Trả lời ngay nếu câu hỏi đã có trong cache."""
     start = time.time()
     logger.info("---NODE: FAQ CACHE CHECK---")
-    question = state.get("normalized_message", "")
+    question = state.get("contextualized_message", "")
     timings = state.get("timings") or {}
 
     try:
@@ -263,33 +290,34 @@ async def llm_router(state: AgentState) -> Dict[str, Any]:
     """2. LLM ROUTER: Phân loại ý định sử dụng NeMo Guardrails và Local Embedding."""
     start = time.time()
     logger.info("---NODE: LLM ROUTER---")
-    question = state["normalized_message"]
+    question = state.get("contextualized_message") or state["normalized_message"]
     timings = state.get("timings") or {}
 
     # --- NEW: NeMo Guardrails check ---
-    # try:
-    #     if _rails_app:
-    #         nemo_response = await _rails_app.generate_async(messages=[{"role": "user", "content": question}])
-    #         nemo_text = nemo_response.get("content", "")
-    #         # Nhận diện câu trả lời từ chối của Guardrails bằng prefix [OFF_TOPIC]
-    #         if "[OFF_TOPIC]" in nemo_text:
-    #             nemo_text = nemo_text.replace("[OFF_TOPIC]", "").strip()
-    #             logger.info(" > NeMo Guardrails blocked off-topic question.")
-    #             end = time.time()
-    #             timings["llm_router"] = {"start": start, "end": end, "duration": round(end - start, 4)}
-    #             return {
-    #                 "intent": "off_topic",
-    #                 "final_answer": nemo_text,
-    #                 "thought": f"NeMo Guardrails detected off-topic query. Response: {nemo_text}",
-    #                 "actions_taken": state.get("actions_taken", []) + ["Blocked by NeMo Guardrails"],
-    #                 "timings": timings
-    #             }
-    # except Exception as e:
-    #     logger.warning(f" > NeMo Guardrails check failed, fallback to local routing: {e}")
+    try:
+        if _rails_app:
+            nemo_response = await _rails_app.generate_async(messages=[{"role": "user", "content": question}])
+            nemo_text = nemo_response.get("content", "")
+            # Nhận diện câu trả lời từ chối của Guardrails bằng prefix [OFF_TOPIC]
+            if "[OFF_TOPIC]" in nemo_text:
+                nemo_text = nemo_text.replace("[OFF_TOPIC]", "").strip()
+                logger.info(" > NeMo Guardrails blocked off-topic question.")
+                end = time.time()
+                timings["llm_router"] = {"start": start, "end": end, "duration": round(end - start, 4)}
+                return {
+                    "intent": "off_topic",
+                    "final_answer": nemo_text,
+                    "thought": f"NeMo Guardrails detected off-topic query. Response: {nemo_text}",
+                    "actions_taken": state.get("actions_taken", []) + ["Blocked by NeMo Guardrails"],
+                    "timings": timings
+                }
+    except Exception as e:
+        logger.warning(f" > NeMo Guardrails check failed, fallback to local routing: {e}")
     # -----------------------------------
 
     intent = "policy"  # Default
-    best_score = -1.0   # Default — must be defined before off_topic branch uses it
+    best_score = -1.0   # Sentinel — means "no embedding score computed"
+    classification_method = "default_fallback"
     
     _embedder, _intent_embeddings, _cos_sim_fn = await get_intent_embedder()
     
@@ -306,6 +334,8 @@ async def llm_router(state: AgentState) -> Dict[str, Any]:
                 if max_score > best_score:
                     best_score = max_score
                     best_intent = cat
+
+            classification_method = "local_embedding"
                     
             if best_score < 0.25:
                 intent = "off_topic"
@@ -315,15 +345,25 @@ async def llm_router(state: AgentState) -> Dict[str, Any]:
                 logger.info(f" > Local Intent: {intent} (score: {best_score:.4f})")
                 
         except Exception as e:
+            classification_method = "error_fallback"
             logger.warning(f" > Local intent classification failed, defaulting to 'policy': {e}")
     else:
+        classification_method = "no_embedder"
         logger.warning(" > Local embedding not available, defaulting to 'policy'")
 
-    result = {"intent": intent, "thought": f"Intent classified as '{intent}' (score={best_score:.4f}) based on local embeddings."}
+    # Build result with accurate thought based on which path was taken
+    if classification_method == "local_embedding":
+        thought_msg = f"Intent classified as '{intent}' (score={best_score:.4f}) via local embedding similarity."
+    elif classification_method == "error_fallback":
+        thought_msg = f"Intent defaulted to '{intent}' — local embedding classification failed at runtime."
+    else:  # no_embedder or default_fallback
+        thought_msg = f"Intent defaulted to '{intent}' — local embedding model not available."
+
+    result = {"intent": intent, "thought": thought_msg}
     
     if intent == "off_topic":
         result["final_answer"] = "Xin lỗi, tôi là trợ lý ảo hỗ trợ công việc nội bộ (Nhân sự, IT). Tôi không thể trả lời câu hỏi ngoài phạm vi này."
-        result["thought"] = f"Low similarity score ({best_score:.4f} < 0.25). Classified as off_topic."
+        result["thought"] = f"Low similarity score ({best_score:.4f} < 0.25). Classified as off_topic via local embeddings."
         result["actions_taken"] = state.get("actions_taken", []) + ["Blocked off-topic question"]
 
     end = time.time()
@@ -336,7 +376,7 @@ async def rewrite_query(state: AgentState) -> Dict[str, Any]:
     """3. REWRITE QUERY: Tối ưu câu hỏi RAG."""
     start = time.time()
     logger.info("---NODE: REWRITE QUERY---")
-    current_query = state.get("search_query") or state.get("normalized_message", "")
+    current_query = state.get("search_query") or state.get("contextualized_message") or state.get("normalized_message", "")
     count = state.get("rewrite_count", 0) + 1
     timings = state.get("timings") or {}
 
@@ -495,39 +535,78 @@ async def generator(state: AgentState) -> Dict[str, Any]:
     elif intent == "it_ticket":
         context_str = json.dumps(state.get("ticket_data", {}), ensure_ascii=False)
 
+    employee_context = state.get("employee_context", {})
+    checklist_summary = employee_context.get("checklist_summary", "Chưa có thông tin checklist.")
+    hr_summary = employee_context.get("hr_summary")
+
     sentiment = state.get("sentiment", "neutral")
+
+    # Add HR context specifically if available
+    hr_instruction = ""
+    if hr_summary:
+        hr_instruction = (
+            "BẠN ĐANG TRÒ CHUYỆN VỚI HR ADMIN. Bạn có quyền truy cập vào thông tin tổng quan của toàn bộ nhân viên.\n"
+            "Nếu HR Admin hỏi về tình hình nhân sự, ai cần can thiệp gấp, ai đang gặp rủi ro, hãy sử dụng thông tin từ 'HR Dashboard Context' dưới đây:\n\n"
+            f"HR Dashboard Context:\n{hr_summary}\n\n"
+        )
+
+    # Prepare chat history string
+    chat_history = state.get("chat_history", [])
+    history_str = "Không có lịch sử trò chuyện."
+    if chat_history:
+        history_str = "\n".join([f"{msg['role'].capitalize()}: {msg['content']}" for msg in chat_history])
 
     prompt = ChatPromptTemplate.from_messages([
         ("system",
          "Bạn là trợ lý ảo Onboarding của công ty. Hãy trả lời dựa vào Context bên dưới.\n"
          "Sắc thái của người dùng hiện tại là: '{sentiment}'. "
          "Hãy điều chỉnh giọng điệu của bạn cho phù hợp (ví dụ: nếu bực bội thì hãy thông cảm/xin lỗi, nếu khẩn cấp thì hãy đi thẳng vào vấn đề).\n"
-         "Nếu Context không đủ thông tin, hãy trả lời theo hiểu biết chung và đề nghị liên hệ HR.\n\n"
-         "Context:\n{context}"),
-        ("user", "Yêu cầu: {question}")
+         "ĐẶC BIẾT QUAN TRỌNG: Nếu người dùng hỏi về tiến độ onboarding, những việc cần làm hôm nay, hoặc task quá hạn, "
+         "bạn PHẢI sử dụng thông tin từ 'Checklist Context' dưới đây để trả lời thật cụ thể (nêu tên task, trạng thái, người phụ trách).\n\n"
+         "{hr_instruction}"
+         "Checklist Context (Tiến độ thực tế của nhân viên):\n{checklist_summary}\n\n"
+         "Context từ tài liệu (Nếu có):\n{context}\n\n"
+         "LƯU Ý QUAN TRỌNG: Nếu Context không có đủ thông tin để trả lời CHÍNH XÁC câu hỏi, bạn PHẢI đánh dấu `lacks_info = True`. Khi đó, hãy xin lỗi và đề nghị liên hệ HR.\n"
+         "Ngược lại, nếu trả lời được dựa vào Context hoặc Checklist, hãy đánh dấu `lacks_info = False`.\n\n"
+         "Lịch sử trò chuyện gần đây:\n{history_str}"),
+        ("user", "Yêu cầu mới nhất: {question}")
     ])
     chain = prompt | llm.with_structured_output(GeneratorOutput)
 
     try:
         @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=10))
-        async def call_generator_llm(q, ctx, sent):
+        async def call_generator_llm(q, ctx, sent, chk_sum, hr_instr, hist_str):
             return await chain.ainvoke({
                 "question": q,
                 "context": ctx,
-                "sentiment": sent
+                "sentiment": sent,
+                "checklist_summary": chk_sum,
+                "hr_instruction": hr_instr,
+                "history_str": hist_str
             })
             
         res = await call_generator_llm(
             state.get("original_message", ""),
             context_str,
-            sentiment
+            sentiment,
+            checklist_summary,
+            hr_instruction,
+            history_str
         )
         answer = res.answer.strip() or "Xin lỗi, tôi không thể tạo câu trả lời lúc này."
         thought = res.thought
+        lacks_info = getattr(res, 'lacks_info', False)
+        
+        # Rule-based fallback to ensure content gaps are always caught
+        ans_lower = answer.lower()
+        if "không có thông tin" in ans_lower or "liên hệ phòng nhân sự" in ans_lower or "liên hệ hr" in ans_lower or "liên hệ với phòng nhân sự" in ans_lower:
+            lacks_info = True
+            
     except Exception as e:
         logger.error(f" > Generator LLM failed after retries: {e}")
         answer = "Xin lỗi, hệ thống đang gặp sự cố. Vui lòng thử lại sau."
         thought = f"Generation failed: {str(e)}"
+        lacks_info = False
 
     sources = (
         [doc["id"] for doc in state.get("relevant_documents", [])]
@@ -538,9 +617,8 @@ async def generator(state: AgentState) -> Dict[str, Any]:
     try:
         original_question = state.get("original_message", "")
         actions_taken = state.get("actions_taken", [])
-        # (4) Lưu vào FAQ cache nếu là câu trả lời chất lượng (có docs)
-        is_fallback = "tôi đã tìm kiếm trong knowledge base nhưng chưa có thông tin chính xác" in answer.lower()
-        if original_question and answer and not is_fallback:
+        # Không lưu vào cache nếu AI bị thiếu thông tin (để Content Gaps bắt lại vào lần sau nếu cần)
+        if original_question and answer and not lacks_info:
             cache = _get_faq_cache()
             await cache.store(
                 question=original_question,
@@ -555,7 +633,13 @@ async def generator(state: AgentState) -> Dict[str, Any]:
     end = time.time()
     timings["generator"] = {"start": start, "end": end, "duration": round(end - start, 4)}
     
-    return {"final_answer": answer, "thought": thought, "sources": sources, "timings": timings}
+    return {
+        "final_answer": answer, 
+        "thought": thought, 
+        "sources": sources, 
+        "timings": timings,
+        "lacks_info": lacks_info
+    }
 
 
 # ==========================================

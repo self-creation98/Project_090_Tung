@@ -26,7 +26,7 @@ export const statusColorMap = (status) => {
 
 export const statusLabel = (status) => {
   const map = {
-    pre_boarding: "Pre-boarding",
+    pre_boarding: "Hồ sơ",
     in_progress: "Đang onboard",
     completed: "Hoàn thành",
     terminated: "Đã nghỉ",

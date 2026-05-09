@@ -124,6 +124,13 @@ export const apiClient = {
     return this.req("GET", `/api/analytics/bottlenecks${query ? "?" + query : ""}`);
   },
   async getContentGaps() { return this.req("GET", "/api/analytics/content-gaps"); },
+  async clusterGaps() { return this.req("POST", "/api/analytics/cluster-gaps"); },
+  async getNotifications() { return this.req("GET", "/api/notifications"); },
+  async markNotificationRead(id) { return this.req("PUT", `/api/notifications/${id}/read`); },
+  async markAllNotificationsRead() { return this.req("PUT", "/api/notifications/read-all"); },
+  async getDashboardNewHire() { return this.req("GET", "/api/dashboard/new_hire"); },
+  async getDashboardManager() { return this.req("GET", "/api/dashboard/manager"); },
+  async getDashboardHR() { return this.req("GET", "/api/dashboard/hr"); },
 };
 
 export { API_BASE };

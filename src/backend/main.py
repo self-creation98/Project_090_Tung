@@ -29,6 +29,8 @@ from src.backend.api.actions import router as actions_router
 from src.backend.api.analytics import router as analytics_router
 from src.backend.api.webhook_configs import router as webhook_configs_router
 from src.backend.api.task_confirm import router as task_confirm_router
+from src.backend.api.dashboard import router as dashboard_router
+from src.backend.api.notifications import router as notifications_router
 from src.backend.api.deps import get_current_active_user
 from src.backend.schemas import UserInfo, HelloResponse
 
@@ -95,6 +97,8 @@ app.include_router(actions_router)
 app.include_router(analytics_router)
 app.include_router(webhook_configs_router)
 app.include_router(task_confirm_router)
+app.include_router(dashboard_router)
+app.include_router(notifications_router)
 
 
 # ─── Protected Hello World ───

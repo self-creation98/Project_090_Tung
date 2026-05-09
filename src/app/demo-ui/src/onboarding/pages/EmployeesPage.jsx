@@ -32,27 +32,27 @@ const GenericDropdown = ({ value, onChange, options }) => {
             <div onClick={() => setOpen(!open)}
                 style={{
                     height: 40, padding: "8px 12px", border: "1px solid", borderRadius: 8,
-                    background: "white", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "space-between",
-                    cursor: "pointer", color: value ? "#111827" : "#9CA3AF",
+                    background: C.bgCard, fontSize: 'calc(14px * var(--text-scale, 1))', display: "flex", alignItems: "center", justifyContent: "space-between",
+                    cursor: "pointer", color: value ? C.text : C.textLight,
                     transition: "all .15s",
-                    borderColor: open ? "#6366F1" : "#E5E7EB",
+                    borderColor: open ? C.navy : C.border,
                     boxShadow: open ? "0 0 0 3px rgba(99,102,241,0.1)" : "none"
                 }}
-                onMouseEnter={e => { if (!open) e.currentTarget.style.borderColor = "#D1D5DB"; }}
-                onMouseLeave={e => { if (!open) e.currentTarget.style.borderColor = "#E5E7EB"; }}
+                onMouseEnter={e => { if (!open) e.currentTarget.style.borderColor = C.border; }}
+                onMouseLeave={e => { if (!open) e.currentTarget.style.borderColor = C.border; }}
             >
                 <div style={{ display: "flex", alignItems: "center" }}>
                     {selected.dot && <div style={{ width: 8, height: 8, borderRadius: "50%", background: selected.dot, marginRight: 8, flexShrink: 0 }} />}
                     {selected.label}
                 </div>
-                <ChevronDown size={16} color="#9CA3AF" />
+                <ChevronDown size={16} color={C.textLight} />
             </div>
 
             {/* Dropdown Menu */}
             {open && (
                 <div style={{
                     position: "absolute", top: "100%", left: 0, width: "100%", minWidth: "100%", marginTop: 4,
-                    background: "white", border: "1px solid #E5E7EB", borderRadius: 8,
+                    background: C.bgCard, border: "1px solid #E5E7EB", borderRadius: 8,
                     boxShadow: "0 4px 12px rgba(0,0,0,0.08)", padding: 4, zIndex: 50,
                     maxHeight: 280, overflowY: "auto", animation: "fadeIn .15s ease"
                 }}>
@@ -61,20 +61,20 @@ const GenericDropdown = ({ value, onChange, options }) => {
                         return (
                             <div key={opt.value} onClick={() => { onChange(opt.value); setOpen(false); }}
                                 style={{
-                                    padding: "8px 12px", borderRadius: 6, fontSize: 14, cursor: "pointer",
+                                    padding: "8px 12px", borderRadius: 6, fontSize: 'calc(14px * var(--text-scale, 1))', cursor: "pointer",
                                     display: "flex", alignItems: "center", justifyContent: "space-between",
-                                    color: isSelected ? "#4F46E5" : "#374151",
-                                    background: isSelected ? "#EEF2FF" : "transparent",
+                                    color: isSelected ? C.navy : C.text,
+                                    background: isSelected ? C.navyFaint : "transparent",
                                     transition: "background .1s"
                                 }}
-                                onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = "#F3F4F6"; }}
+                                onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = C.bg; }}
                                 onMouseLeave={e => { if (!isSelected) e.currentTarget.style.background = "transparent"; }}
                             >
                                 <div style={{ display: "flex", alignItems: "center" }}>
                                     {opt.dot && <div style={{ width: 8, height: 8, borderRadius: "50%", background: opt.dot, marginRight: 8, flexShrink: 0 }} />}
                                     {opt.label}
                                 </div>
-                                {isSelected && <Check size={16} color="#4F46E5" />}
+                                {isSelected && <Check size={16} color={C.navy} />}
                             </div>
                         );
                     })}
@@ -86,8 +86,8 @@ const GenericDropdown = ({ value, onChange, options }) => {
 
 const statusOptions = [
     { value: "", label: "Tất cả trạng thái", dot: null },
-    { value: "pre_boarding", label: "Pre-boarding", dot: "#F59E0B" },
-    { value: "in_progress", label: "Đang onboard", dot: "#3B82F6" },
+    { value: "pre_boarding", label: "Hồ sơ", dot: "#F59E0B" },
+    { value: "in_progress", label: "Đang onboard", dot: C.navy },
     { value: "completed", label: "Hoàn thành", dot: "#10B981" },
 ];
 
@@ -189,8 +189,8 @@ export const EmployeesPage = ({ user, toast, onNav }) => {
     };
 
     const viewableEmployees = (isHR || !isManager) ? employees : employees.filter(e => e.manager_id === user.id);
-    let filtered = viewableEmployees.filter(e => 
-        (!search || `${e.full_name} ${e.email}`.toLowerCase().includes(search.toLowerCase())) && 
+    let filtered = viewableEmployees.filter(e =>
+        (!search || `${e.full_name} ${e.email}`.toLowerCase().includes(search.toLowerCase())) &&
         (!filterStatus || e.onboarding_status === filterStatus) &&
         (!filterHealth || e.health_score === filterHealth)
     );
@@ -208,22 +208,22 @@ export const EmployeesPage = ({ user, toast, onNav }) => {
     return (
         <div style={{ animation: "fadeIn .2s ease" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", padding: "24px 0 18px", flexWrap: "wrap", gap: 10 }}>
-                <div><h2 style={{ fontSize: 22, fontWeight: 800 }}>{isHR ? "Quản lý nhân viên" : isManager ? "My Team" : "Nhân viên"}</h2><p style={{ color: C.textMid, fontSize: 13, marginTop: 3 }}>{viewableEmployees.length} nhân viên · {isHR ? "Quản lý checklist & trạng thái onboarding" : "Xem tiến độ nhân viên"}</p></div>
+                <div><h2 style={{ fontSize: 'calc(22px * var(--text-scale, 1))', fontWeight: 800 }}>{isHR ? "Quản lý nhân viên" : isManager ? "My Team" : "Nhân viên"}</h2><p style={{ color: C.textMid, fontSize: 'calc(13px * var(--text-scale, 1))', marginTop: 3 }}>{viewableEmployees.length} nhân viên · {isHR ? "Quản lý checklist & trạng thái onboarding" : "Xem tiến độ nhân viên"}</p></div>
                 {isHR && (
                     <button
                         onClick={() => setShowCreate(true)}
                         className="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-[14px] font-semibold tracking-[-0.01em] h-10 px-[18px] rounded-lg shadow-[0_1px_2px_rgba(79,70,229,0.1),0_1px_3px_rgba(79,70,229,0.15)] hover:shadow-[0_4px_8px_rgba(79,70,229,0.2),0_2px_4px_rgba(79,70,229,0.15)] transition-all duration-150 hover:-translate-y-[1px] active:translate-y-0 flex items-center gap-1.5 border-none cursor-pointer"
                     >
-                        <Plus size={16} strokeWidth={2} color="#FFFFFF" />
+                        <Plus size={16} strokeWidth={2} color={C.bgCard} />
                         Thêm nhân viên
                     </button>
                 )}
             </div>
 
             <div style={{ display: "flex", gap: 12, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
-                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Tìm tên, email..." 
-                    style={{ maxWidth: 260, width: "100%", height: 40, fontSize: 14, border: "1px solid #E5E7EB", borderRadius: 8, padding: "0 14px", outline: "none", transition: "border-color .15s" }}
-                    onFocus={e => e.currentTarget.style.borderColor = "#6366F1"} onBlur={e => e.currentTarget.style.borderColor = "#E5E7EB"} />
+                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Tìm tên, email..."
+                    style={{ maxWidth: 260, width: "100%", height: 40, fontSize: 'calc(14px * var(--text-scale, 1))', border: "1px solid #E5E7EB", borderRadius: 8, padding: "0 14px", outline: "none", transition: "border-color .15s" }}
+                    onFocus={e => e.currentTarget.style.borderColor = C.navy} onBlur={e => e.currentTarget.style.borderColor = C.border} />
                 <GenericDropdown value={filterStatus} onChange={setFilterStatus} options={statusOptions} />
                 <GenericDropdown value={filterHealth} onChange={setFilterHealth} options={healthOptions} />
                 <ViewSwitcher view={currentView} onViewChange={handleViewChange} />
@@ -232,22 +232,22 @@ export const EmployeesPage = ({ user, toast, onNav }) => {
             {(filterStatus || filterHealth) && (
                 <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 14 }}>
                     {filterStatus && (
-                        <div style={{ background: "#EEF2FF", color: "#4338CA", padding: "4px 10px", borderRadius: 6, fontSize: 13, fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}>
+                        <div style={{ background: C.navyFaint, color: "#4338CA", padding: "4px 10px", borderRadius: 6, fontSize: 'calc(13px * var(--text-scale, 1))', fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}>
                             {statusOptions.find(o => o.value === filterStatus)?.label}
                             <button onClick={() => setFilterStatus("")} style={{ background: "transparent", border: "none", color: "#4338CA", cursor: "pointer", padding: 0, display: "flex" }}>✕</button>
                         </div>
                     )}
                     {filterHealth && (
-                        <div style={{ background: "#EEF2FF", color: "#4338CA", padding: "4px 10px", borderRadius: 6, fontSize: 13, fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}>
+                        <div style={{ background: C.navyFaint, color: "#4338CA", padding: "4px 10px", borderRadius: 6, fontSize: 'calc(13px * var(--text-scale, 1))', fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}>
                             {healthOptions.find(o => o.value === filterHealth)?.label}
                             <button onClick={() => setFilterHealth("")} style={{ background: "transparent", border: "none", color: "#4338CA", cursor: "pointer", padding: 0, display: "flex" }}>✕</button>
                         </div>
                     )}
-                    <button onClick={() => { setFilterStatus(""); setFilterHealth(""); }} style={{ background: "transparent", border: "none", color: "#6B7280", fontSize: 13, cursor: "pointer", textDecoration: "underline" }}>Xóa tất cả</button>
+                    <button onClick={() => { setFilterStatus(""); setFilterHealth(""); }} style={{ background: "transparent", border: "none", color: C.textMid, fontSize: 'calc(13px * var(--text-scale, 1))', cursor: "pointer", textDecoration: "underline" }}>Xóa tất cả</button>
                 </div>
             )}
 
-            <Card style={{ padding: 0, overflow: "hidden", background: currentView === "kanban" ? "transparent" : "white", border: currentView === "kanban" ? "none" : undefined, boxShadow: currentView === "kanban" ? "none" : undefined }}>
+            <Card style={{ padding: 0, overflow: "hidden", background: currentView === "kanban" ? "transparent" : C.bgCard, border: currentView === "kanban" ? "none" : undefined, boxShadow: currentView === "kanban" ? "none" : undefined }}>
                 {loading ? (
                     <div style={{ padding: 40, textAlign: "center", color: C.textLight }}>Đang tải...</div>
                 ) : (
@@ -262,8 +262,8 @@ export const EmployeesPage = ({ user, toast, onNav }) => {
                             <EmployeeKanbanView employees={filtered} onShowDetail={setShowDetail} onOpenFull={handleOpenFull} />
                         )}
                         {filtered.length === 0 && currentView !== "kanban" && (
-                            <div style={{ textAlign: "center", padding: 40, background: "white" }}>
-                                <p style={{ color: "#6B7280", marginBottom: 12 }}>Không có nhân viên phù hợp với bộ lọc</p>
+                            <div style={{ textAlign: "center", padding: 40, background: C.bgCard }}>
+                                <p style={{ color: C.textMid, marginBottom: 12 }}>Không có nhân viên phù hợp với bộ lọc</p>
                                 {(filterStatus || filterHealth || search) && <Btn variant="ghost" onClick={() => { setFilterStatus(""); setFilterHealth(""); setSearch(""); }}>Xóa bộ lọc</Btn>}
                             </div>
                         )}
@@ -297,9 +297,9 @@ export const EmployeesPage = ({ user, toast, onNav }) => {
                         <div style={{ display: "flex", gap: 16 }}>
                             <EmployeeAvatar name={showDetail.full_name} health_score={showDetail.health_score} size={56} ringSize={64} padding={3} />
                             <div>
-                                <h3 style={{ fontSize: 20, fontWeight: 700, color: "#111827", margin: "0 0 4px 0" }}>{showDetail.full_name}</h3>
-                                <p style={{ fontSize: 14, color: "#4B5563", margin: "0 0 4px 0" }}>{capitalize(showDetail.role)} · {capitalize(showDetail.department)}</p>
-                                <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "#6B7280", marginBottom: 8 }}>
+                                <h3 style={{ fontSize: 'calc(20px * var(--text-scale, 1))', fontWeight: 700, color: C.text, margin: "0 0 4px 0" }}>{showDetail.full_name}</h3>
+                                <p style={{ fontSize: 'calc(14px * var(--text-scale, 1))', color: C.textMid, margin: "0 0 4px 0" }}>{capitalize(showDetail.role)} · {capitalize(showDetail.department)}</p>
+                                <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textMid, marginBottom: 8 }}>
                                     <Mail size={14} />
                                     <span>{showDetail.email}</span>
                                 </div>
@@ -309,18 +309,18 @@ export const EmployeesPage = ({ user, toast, onNav }) => {
                                 </div>
                             </div>
                         </div>
-                        <div style={{ display: "flex", gap: 8, color: "#6B7280" }}>
-                            <button style={{ background: "white", border: "1px solid #E5E7EB", borderRadius: 6, padding: "6px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><Pencil size={16} /></button>
-                            <button style={{ background: "white", border: "1px solid #E5E7EB", borderRadius: 6, padding: "6px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><MoreHorizontal size={16} /></button>
-                            <button onClick={() => setShowDetail(null)} style={{ background: "white", border: "1px solid #E5E7EB", borderRadius: 6, padding: "6px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+                        <div style={{ display: "flex", gap: 8, color: C.textMid }}>
+                            <button style={{ background: C.bgCard, border: "1px solid #E5E7EB", borderRadius: 6, padding: "6px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><Pencil size={16} /></button>
+                            <button style={{ background: C.bgCard, border: "1px solid #E5E7EB", borderRadius: 6, padding: "6px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><MoreHorizontal size={16} /></button>
+                            <button onClick={() => setShowDetail(null)} style={{ background: C.bgCard, border: "1px solid #E5E7EB", borderRadius: 6, padding: "6px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
                         </div>
                     </div>
 
-                    <div onClick={() => alert("Mở tab Tasks")} style={{ border: "1px solid #E5E7EB", borderRadius: 12, padding: 16, background: "#F9FAFB", marginBottom: 20, cursor: "pointer" }}>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: "#111827", marginBottom: 12 }}>Tiến độ onboarding</div>
+                    <div onClick={() => alert("Mở tab Tasks")} style={{ border: "1px solid #E5E7EB", borderRadius: 12, padding: 16, background: C.bg, marginBottom: 20, cursor: "pointer" }}>
+                        <div style={{ fontSize: 'calc(14px * var(--text-scale, 1))', fontWeight: 700, color: C.text, marginBottom: 12 }}>Tiến độ onboarding</div>
                         <ProgressIndicator percentage={showDetail.completion_percentage} height={10} />
-                        <div style={{ fontSize: 13, color: "#6B7280", marginTop: 12, marginBottom: 12 }}>Ngày {Math.round((showDetail.completion_percentage || 0) * 30 / 100)}/30 · Bắt đầu sau {Math.max(0, Math.floor((new Date(showDetail.start_date) - new Date()) / (1000 * 60 * 60 * 24)))} ngày</div>
-                        <div style={{ display: "flex", gap: 16, fontSize: 13, color: "#4B5563" }}>
+                        <div style={{ fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textMid, marginTop: 12, marginBottom: 12 }}>Ngày {Math.round((showDetail.completion_percentage || 0) * 30 / 100)}/30 · Bắt đầu sau {Math.max(0, Math.floor((new Date(showDetail.start_date) - new Date()) / (1000 * 60 * 60 * 24)))} ngày</div>
+                        <div style={{ display: "flex", gap: 16, fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textMid }}>
                             <span style={{ display: "flex", alignItems: "center", gap: 4 }}><CheckCircle2 size={16} color="#10B981" /> Hoàn thành: {Math.floor((showDetail.completion_percentage || 0) / 10)} tasks</span>
                             <span style={{ display: "flex", alignItems: "center", gap: 4 }}><Clock size={16} color="#F59E0B" /> Đang chờ: 3 tasks</span>
                             <span style={{ display: "flex", alignItems: "center", gap: 4 }}><AlertTriangle size={16} color="#EF4444" /> Quá hạn: 0 tasks</span>
@@ -333,18 +333,18 @@ export const EmployeesPage = ({ user, toast, onNav }) => {
                             ["Cấp bậc", capitalize(showDetail.seniority)],
                             ["Department", capitalize(showDetail.department)],
                             ["Manager", employees.find(m => m.id === showDetail.manager_id)?.full_name || "Chưa rõ"],
-                            ["Buddy", showDetail.buddy_name ? showDetail.buddy_name : <button key="buddy-btn" onClick={() => { doAction(showDetail.id, "buddy"); setShowDetail(null); }} style={{ background: "none", border: "none", color: "#4F46E5", fontWeight: 600, cursor: "pointer", padding: 0 }}>+ Gán</button>],
+                            ["Buddy", showDetail.buddy_name ? showDetail.buddy_name : <button key="buddy-btn" onClick={() => { doAction(showDetail.id, "buddy"); setShowDetail(null); }} style={{ background: "none", border: "none", color: C.navy, fontWeight: 600, cursor: "pointer", padding: 0 }}>+ Gán</button>],
                             ["Role hệ thống", "Nhân viên mới"]
                         ].map(([k, v], idx) => (
-                            <div key={k} style={{ display: "grid", gridTemplateColumns: "140px 1fr", padding: "8px 0", borderBottom: idx < 5 ? "1px solid #F3F4F6" : "none", fontSize: 13 }}>
-                                <div style={{ color: "#6B7280", fontWeight: 500 }}>{k}</div>
-                                <div style={{ color: "#111827", fontWeight: 500 }}>{v}</div>
+                            <div key={k} style={{ display: "grid", gridTemplateColumns: "140px 1fr", padding: "8px 0", borderBottom: idx < 5 ? "1px solid #F3F4F6" : "none", fontSize: 'calc(13px * var(--text-scale, 1))' }}>
+                                <div style={{ color: C.textMid, fontWeight: 500 }}>{k}</div>
+                                <div style={{ color: C.text, fontWeight: 500 }}>{v}</div>
                             </div>
                         ))}
                     </div>
 
                     <div style={{ marginBottom: 20 }}>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: "#111827", marginBottom: 12 }}>Hành động nhanh</div>
+                        <div style={{ fontSize: 'calc(14px * var(--text-scale, 1))', fontWeight: 700, color: C.text, marginBottom: 12 }}>Hành động nhanh</div>
                         {isHR ? (
                             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                                 {[
@@ -353,23 +353,23 @@ export const EmployeesPage = ({ user, toast, onNav }) => {
                                     { action: "checkin", icon: "📅", label: "Đặt lịch check-in", desc: "Tạo reminder + calendar" },
                                     { action: "reminder", icon: "🔔", label: "Gửi nhắc nhở", desc: "Slack DM cho nhân viên" }
                                 ].map(item => (
-                                    <button key={item.action} onClick={() => { doAction(showDetail.id, item.action); setShowDetail(null); }} style={{ display: "flex", alignItems: "center", gap: 12, background: "transparent", border: "none", borderRadius: 8, padding: "8px 12px", cursor: "pointer", textAlign: "left", transition: "background 150ms ease" }} onMouseEnter={e => e.currentTarget.style.background = "#EEF2FF"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                                        <div style={{ fontSize: 20 }}>{item.icon}</div>
+                                    <button key={item.action} onClick={() => { doAction(showDetail.id, item.action); setShowDetail(null); }} style={{ display: "flex", alignItems: "center", gap: 12, background: "transparent", border: "none", borderRadius: 8, padding: "8px 12px", cursor: "pointer", textAlign: "left", transition: "background 150ms ease" }} onMouseEnter={e => e.currentTarget.style.background = C.navyFaint} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
+                                        <div style={{ fontSize: 'calc(20px * var(--text-scale, 1))' }}>{item.icon}</div>
                                         <div style={{ flex: 1 }}>
-                                            <div style={{ fontSize: 13, fontWeight: 600, color: "#111827" }}>{item.label}</div>
-                                            <div style={{ fontSize: 12, color: "#6B7280" }}>{item.desc}</div>
+                                            <div style={{ fontSize: 'calc(13px * var(--text-scale, 1))', fontWeight: 600, color: C.text }}>{item.label}</div>
+                                            <div style={{ fontSize: 'calc(12px * var(--text-scale, 1))', color: C.textMid }}>{item.desc}</div>
                                         </div>
-                                        <ChevronRight size={16} color="#9CA3AF" />
+                                        <ChevronRight size={16} color={C.textLight} />
                                     </button>
                                 ))}
                             </div>
                         ) : (
-                            <div style={{ padding: "12px 14px", background: "#F9FAFB", borderRadius: 8, fontSize: 13, color: "#6B7280" }}>🔒 Chỉ HR Admin mới có quyền thực hiện các hành động này.</div>
+                            <div style={{ padding: "12px 14px", background: C.bg, borderRadius: 8, fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textMid }}>🔒 Chỉ HR Admin mới có quyền thực hiện các hành động này.</div>
                         )}
                     </div>
 
                     <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>
-                        <button onClick={() => { setShowDetail(null); handleOpenFull(showDetail.id); }} style={{ background: "none", border: "none", color: "#4F46E5", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>Mở trang chi tiết →</button>
+                        <button onClick={() => { setShowDetail(null); handleOpenFull(showDetail.id); }} style={{ background: "none", border: "none", color: C.navy, fontWeight: 600, fontSize: 'calc(13px * var(--text-scale, 1))', cursor: "pointer" }}>Mở trang chi tiết →</button>
                     </div>
                 </Modal>
             )}

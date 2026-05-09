@@ -1,3 +1,4 @@
+import { C } from "../../theme";
 import React, { useState, useEffect } from "react";
 import { groupAndSortTasks, getOwnerLabel, formatDateInfo } from "./taskHelpers";
 
@@ -122,8 +123,8 @@ export const OnboardingTaskList = ({ items, currentUserRole, onToggleComplete })
 
     if (localTasks.length === 0) {
         return (
-            <div style={{ maxWidth: 640, background: "white", borderRadius: 16, border: "0.5px solid var(--color-border-default, #E5E7EB)", padding: "40px 28px", textAlign: "center" }}>
-                <p style={{ fontSize: 14, color: "var(--color-text-secondary, #6B7280)" }}>Chưa có việc nào trong onboarding plan của bạn.</p>
+            <div style={{ maxWidth: 640, background: C.bgCard, borderRadius: 16, border: "0.5px solid var(--color-border-default, #E5E7EB)", padding: "40px 28px", textAlign: "center" }}>
+                <p style={{ fontSize: 'calc(14px * var(--text-scale, 1))', color: "var(--color-text-secondary, #6B7280)" }}>Chưa có việc nào trong onboarding plan của bạn.</p>
             </div>
         );
     }
@@ -131,7 +132,7 @@ export const OnboardingTaskList = ({ items, currentUserRole, onToggleComplete })
     return (
         <div style={{ 
             maxWidth: 640, 
-            background: "white", 
+            background: C.bgCard, 
             borderRadius: 16, 
             border: "0.5px solid var(--color-border-default, #E5E7EB)", 
             padding: "24px 28px" 
@@ -147,7 +148,7 @@ export const OnboardingTaskList = ({ items, currentUserRole, onToggleComplete })
                             padding: "6px 14px",
                             borderRadius: "999px",
                             border: "1px solid #1D9E75",
-                            background: "white",
+                            background: C.bgCard,
                             color: "#0F6E56",
                             fontSize: "13px",
                             fontWeight: 500,
@@ -160,7 +161,7 @@ export const OnboardingTaskList = ({ items, currentUserRole, onToggleComplete })
                         padding: "6px 14px",
                         borderRadius: "999px",
                         border: "1px solid var(--color-border-default, #E5E7EB)",
-                        background: "white",
+                        background: C.bgCard,
                         color: "var(--color-text-secondary, #6B7280)",
                         fontSize: "13px",
                         fontWeight: 500,
@@ -168,7 +169,7 @@ export const OnboardingTaskList = ({ items, currentUserRole, onToggleComplete })
                         display: "flex",
                         alignItems: "center"
                     }}>
-                        ⚙ <span style={{ fontSize: 10, marginLeft: 4 }}>▼</span>
+                        ⚙ <span style={{ fontSize: 'calc(10px * var(--text-scale, 1))', marginLeft: 4 }}>▼</span>
                     </button>
                 </div>
             </div>

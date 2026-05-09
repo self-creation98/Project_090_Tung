@@ -1,3 +1,4 @@
+import { C } from "../../../theme";
 import React, { useState } from "react";
 import { CheckCircle2, Clock, AlertTriangle, Filter, Plus } from "lucide-react";
 import { Avatar } from "../../common";
@@ -37,12 +38,12 @@ export function TabTasks({ emp }) {
                             onClick={() => setFilter(f.id)}
                             style={{
                                 padding: "6px 14px",
-                                background: filter === f.id ? "#EEF2FF" : "white",
-                                border: `1px solid ${filter === f.id ? "#818CF8" : "#E5E7EB"}`,
+                                background: filter === f.id ? C.navyFaint : C.bgCard,
+                                border: `1px solid ${filter === f.id ? "#818CF8" : C.border}`,
                                 borderRadius: 20,
-                                fontSize: 13,
+                                fontSize: 'calc(13px * var(--text-scale, 1))',
                                 fontWeight: filter === f.id ? 600 : 500,
-                                color: filter === f.id ? "#4338CA" : "#4B5563",
+                                color: filter === f.id ? "#4338CA" : C.textMid,
                                 cursor: "pointer",
                                 transition: "all 150ms ease"
                             }}
@@ -53,22 +54,22 @@ export function TabTasks({ emp }) {
                 </div>
                 
                 <div style={{ display: "flex", gap: 12 }}>
-                    <button style={{ display: "flex", alignItems: "center", gap: 6, background: "white", border: "1px solid #D1D5DB", padding: "6px 14px", borderRadius: 6, fontSize: 13, fontWeight: 500, color: "#374151", cursor: "pointer" }}>
+                    <button style={{ display: "flex", alignItems: "center", gap: 6, background: C.bgCard, border: "1px solid #D1D5DB", padding: "6px 14px", borderRadius: 6, fontSize: 'calc(13px * var(--text-scale, 1))', fontWeight: 500, color: C.text, cursor: "pointer" }}>
                         <Filter size={14} /> Filter
                     </button>
-                    <button style={{ display: "flex", alignItems: "center", gap: 6, background: "#4F46E5", border: "none", padding: "6px 14px", borderRadius: 6, fontSize: 13, fontWeight: 500, color: "white", cursor: "pointer" }}>
+                    <button style={{ display: "flex", alignItems: "center", gap: 6, background: C.navy, border: "none", padding: "6px 14px", borderRadius: 6, fontSize: 'calc(13px * var(--text-scale, 1))', fontWeight: 500, color: C.bgCard, cursor: "pointer" }}>
                         <Plus size={14} /> Thêm task
                     </button>
                 </div>
             </div>
 
             {/* Task List */}
-            <div style={{ background: "white", borderRadius: 12, border: "1px solid #E5E7EB", overflow: "hidden", boxShadow: "0 1px 2px rgba(0,0,0,0.05)" }}>
+            <div style={{ background: C.bgCard, borderRadius: 12, border: "1px solid #E5E7EB", overflow: "hidden", boxShadow: "0 1px 2px rgba(0,0,0,0.05)" }}>
                 {filteredTasks.length === 0 ? (
-                    <div style={{ padding: 40, textAlign: "center", color: "#6B7280", fontSize: 14 }}>Không có task nào thỏa mãn bộ lọc.</div>
+                    <div style={{ padding: 40, textAlign: "center", color: C.textMid, fontSize: 'calc(14px * var(--text-scale, 1))' }}>Không có task nào thỏa mãn bộ lọc.</div>
                 ) : (
                     filteredTasks.map((t, idx) => (
-                        <div key={t.id} style={{ display: "flex", alignItems: "center", padding: "16px 20px", borderBottom: idx < filteredTasks.length - 1 ? "1px solid #F3F4F6" : "none", transition: "background 150ms", cursor: "pointer" }} onMouseEnter={e => e.currentTarget.style.background = "#F9FAFB"} onMouseLeave={e => e.currentTarget.style.background = "white"}>
+                        <div key={t.id} style={{ display: "flex", alignItems: "center", padding: "16px 20px", borderBottom: idx < filteredTasks.length - 1 ? "1px solid #F3F4F6" : "none", transition: "background 150ms", cursor: "pointer" }} onMouseEnter={e => e.currentTarget.style.background = C.bg} onMouseLeave={e => e.currentTarget.style.background = C.bgCard}>
                             {/* Checkbox */}
                             <div style={{ marginRight: 16 }}>
                                 {t.status === "done" ? (
@@ -82,16 +83,16 @@ export function TabTasks({ emp }) {
                             
                             {/* Content */}
                             <div style={{ flex: 1 }}>
-                                <div style={{ fontSize: 15, fontWeight: 500, color: t.status === "done" ? "#9CA3AF" : "#111827", textDecoration: t.status === "done" ? "line-through" : "none" }}>{t.title}</div>
+                                <div style={{ fontSize: 'calc(15px * var(--text-scale, 1))', fontWeight: 500, color: t.status === "done" ? C.textLight : C.text, textDecoration: t.status === "done" ? "line-through" : "none" }}>{t.title}</div>
                             </div>
                             
                             {/* Assignee & Deadline */}
                             <div style={{ display: "flex", alignItems: "center", gap: 24, minWidth: 200, justifyContent: "flex-end" }}>
                                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                                     <Avatar name={t.assignee} size={24} />
-                                    <span style={{ fontSize: 13, color: "#4B5563" }}>{t.assignee}</span>
+                                    <span style={{ fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textMid }}>{t.assignee}</span>
                                 </div>
-                                <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: t.status === "overdue" ? "#EF4444" : "#6B7280", fontWeight: t.status === "overdue" ? 600 : 400, width: 120, justifyContent: "flex-end" }}>
+                                <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 'calc(13px * var(--text-scale, 1))', color: t.status === "overdue" ? "#EF4444" : C.textMid, fontWeight: t.status === "overdue" ? 600 : 400, width: 120, justifyContent: "flex-end" }}>
                                     {t.status === "overdue" ? <AlertTriangle size={14} /> : <Clock size={14} />}
                                     {t.deadline}
                                 </div>

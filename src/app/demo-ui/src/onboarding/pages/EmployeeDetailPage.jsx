@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { ChevronLeft, MoreHorizontal, Edit2 } from "lucide-react";
+import { C } from "../theme";
 import { apiClient } from "../apiClient";
 import { EmployeeAvatar } from "../components/employees/EmployeeAvatar";
 import { HealthPill } from "../components/employees/HealthPill";
@@ -57,14 +58,14 @@ export function EmployeeDetailPage({ employeeId, initialTab = "overview", onNav 
     };
 
     if (loading) {
-        return <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", padding: 60, color: "#6B7280" }}>Đang tải thông tin nhân viên...</div>;
+        return <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", padding: 60, color: C.textMid }}>Đang tải thông tin nhân viên...</div>;
     }
 
     if (!emp) {
         return (
             <div style={{ padding: 40, textAlign: "center" }}>
-                <h2 style={{ fontSize: 20, color: "#111827", marginBottom: 16 }}>Không tìm thấy nhân viên</h2>
-                <button onClick={() => onNav("employees", "/")} style={{ padding: "8px 16px", background: "#4F46E5", color: "white", border: "none", borderRadius: 6, cursor: "pointer" }}>Quay lại danh sách</button>
+                <h2 style={{ fontSize: 'calc(20px * var(--text-scale, 1))', color: C.text, marginBottom: 16 }}>Không tìm thấy nhân viên</h2>
+                <button onClick={() => onNav("employees", "/")} style={{ padding: "8px 16px", background: C.navy, color: C.bgCard, border: "none", borderRadius: 6, cursor: "pointer" }}>Quay lại danh sách</button>
             </div>
         );
     }
@@ -72,17 +73,17 @@ export function EmployeeDetailPage({ employeeId, initialTab = "overview", onNav 
     return (
         <div style={{ animation: "fadeIn .2s ease", paddingBottom: 60, display: "flex", flexDirection: "column", height: "100%", overflowY: "auto" }}>
             {/* Header (sticky) */}
-            <div style={{ position: "sticky", top: -26, background: "#f8fafc", zIndex: 10, paddingBottom: 16, borderBottom: "1px solid #E5E7EB", paddingTop: 0, margin: "0 -26px 20px -26px", paddingLeft: 26, paddingRight: 26 }}>
+            <div style={{ position: "sticky", top: -26, background: C.bg, zIndex: 10, paddingBottom: 16, borderBottom: "1px solid #E5E7EB", paddingTop: 0, margin: "0 -26px 20px -26px", paddingLeft: 26, paddingRight: 26 }}>
                 
                 {/* Breadcrumb & Back */}
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20, paddingTop: 16 }}>
-                    <button onClick={() => onNav("employees", "/")} style={{ display: "flex", alignItems: "center", gap: 4, background: "transparent", border: "none", color: "#6B7280", cursor: "pointer", fontSize: 13, fontWeight: 500, padding: 0 }} onMouseEnter={e => e.currentTarget.style.color = "#111827"} onMouseLeave={e => e.currentTarget.style.color = "#6B7280"}>
+                    <button onClick={() => onNav("employees", "/")} style={{ display: "flex", alignItems: "center", gap: 4, background: "transparent", border: "none", color: C.textMid, cursor: "pointer", fontSize: 'calc(13px * var(--text-scale, 1))', fontWeight: 500, padding: 0 }} onMouseEnter={e => e.currentTarget.style.color = C.text} onMouseLeave={e => e.currentTarget.style.color = C.textMid}>
                         <ChevronLeft size={16} /> Quay lại
                     </button>
-                    <span style={{ color: "#D1D5DB" }}>/</span>
-                    <span style={{ fontSize: 13, color: "#6B7280" }}>Nhân viên</span>
-                    <span style={{ color: "#D1D5DB" }}>/</span>
-                    <span style={{ fontSize: 13, color: "#111827", fontWeight: 500 }}>{emp.full_name}</span>
+                    <span style={{ color: C.border }}>/</span>
+                    <span style={{ fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textMid }}>Nhân viên</span>
+                    <span style={{ color: C.border }}>/</span>
+                    <span style={{ fontSize: 'calc(13px * var(--text-scale, 1))', color: C.text, fontWeight: 500 }}>{emp.full_name}</span>
                 </div>
 
                 {/* Profile Header Info */}
@@ -91,34 +92,34 @@ export function EmployeeDetailPage({ employeeId, initialTab = "overview", onNav 
                         <EmployeeAvatar name={emp.full_name} health_score={emp.health_score} size={80} ringSize={92} padding={4} />
                         <div>
                             <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
-                                <h1 style={{ fontSize: 24, fontWeight: 700, color: "#111827", margin: 0 }}>{emp.full_name}</h1>
+                                <h1 style={{ fontSize: 'calc(24px * var(--text-scale, 1))', fontWeight: 700, color: C.text, margin: 0 }}>{emp.full_name}</h1>
                                 <StatusBadge status={emp.onboarding_status} />
                                 <HealthPill health={emp.health_score} />
                             </div>
-                            <div style={{ fontSize: 14, color: "#4B5563", display: "flex", alignItems: "center", gap: 8 }}>
-                                <span style={{ fontWeight: 500, color: "#374151" }}>{capitalize(emp.role)}</span>
+                            <div style={{ fontSize: 'calc(14px * var(--text-scale, 1))', color: C.textMid, display: "flex", alignItems: "center", gap: 8 }}>
+                                <span style={{ fontWeight: 500, color: C.text }}>{capitalize(emp.role)}</span>
                                 <span>·</span>
                                 <span>{capitalize(emp.seniority)}</span>
                                 <span>·</span>
                                 <span>{capitalize(emp.department)}</span>
                             </div>
-                            <div style={{ fontSize: 13, color: "#6B7280", marginTop: 8, display: "flex", gap: 16 }}>
-                                <div>Manager: <span style={{ color: "#374151", fontWeight: 500 }}>Nguyễn Văn Quản Lý</span></div>
+                            <div style={{ fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textMid, marginTop: 8, display: "flex", gap: 16 }}>
+                                <div>Manager: <span style={{ color: C.text, fontWeight: 500 }}>Nguyễn Văn Quản Lý</span></div>
                                 <div>
-                                    Buddy: {emp.buddy_name ? <span style={{ color: "#374151", fontWeight: 500 }}>{emp.buddy_name}</span> : <button style={{ background: "transparent", border: "none", color: "#4F46E5", fontWeight: 500, padding: 0, cursor: "pointer" }}>+ Gán Buddy</button>}
+                                    Buddy: {emp.buddy_name ? <span style={{ color: C.text, fontWeight: 500 }}>{emp.buddy_name}</span> : <button style={{ background: "transparent", border: "none", color: C.navy, fontWeight: 500, padding: 0, cursor: "pointer" }}>+ Gán Buddy</button>}
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <div style={{ display: "flex", gap: 8 }}>
-                        <button style={{ display: "flex", alignItems: "center", gap: 6, height: 36, padding: "0 14px", background: "white", border: "1px solid #D1D5DB", borderRadius: 6, fontSize: 14, fontWeight: 500, color: "#374151", cursor: "pointer", boxShadow: "0 1px 2px rgba(0,0,0,0.05)" }}>
+                        <button style={{ display: "flex", alignItems: "center", gap: 6, height: 36, padding: "0 14px", background: C.bgCard, border: "1px solid #D1D5DB", borderRadius: 6, fontSize: 'calc(14px * var(--text-scale, 1))', fontWeight: 500, color: C.text, cursor: "pointer", boxShadow: "0 1px 2px rgba(0,0,0,0.05)" }}>
                             <Edit2 size={14} /> Sửa
                         </button>
-                        <button style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, background: "white", border: "1px solid #D1D5DB", borderRadius: 6, color: "#374151", cursor: "pointer", boxShadow: "0 1px 2px rgba(0,0,0,0.05)" }}>
+                        <button style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, background: C.bgCard, border: "1px solid #D1D5DB", borderRadius: 6, color: C.text, cursor: "pointer", boxShadow: "0 1px 2px rgba(0,0,0,0.05)" }}>
                             <MoreHorizontal size={16} />
                         </button>
-                        <button style={{ display: "flex", alignItems: "center", gap: 6, height: 36, padding: "0 16px", background: "#4F46E5", border: "none", borderRadius: 6, fontSize: 14, fontWeight: 500, color: "white", cursor: "pointer", boxShadow: "0 1px 2px rgba(79,70,229,0.1)" }}>
+                        <button style={{ display: "flex", alignItems: "center", gap: 6, height: 36, padding: "0 16px", background: C.navy, border: "none", borderRadius: 6, fontSize: 'calc(14px * var(--text-scale, 1))', fontWeight: 500, color: C.bgCard, cursor: "pointer", boxShadow: "0 1px 2px rgba(79,70,229,0.1)" }}>
                             Actions
                         </button>
                     </div>
@@ -135,11 +136,11 @@ export function EmployeeDetailPage({ employeeId, initialTab = "overview", onNav 
                                 style={{
                                     background: "transparent",
                                     border: "none",
-                                    borderBottom: `2px solid ${active ? "#4F46E5" : "transparent"}`,
+                                    borderBottom: `2px solid ${active ? C.navy : "transparent"}`,
                                     padding: "0 4px 12px 4px",
-                                    fontSize: 14,
+                                    fontSize: 'calc(14px * var(--text-scale, 1))',
                                     fontWeight: active ? 600 : 500,
-                                    color: active ? "#4F46E5" : "#6B7280",
+                                    color: active ? C.navy : C.textMid,
                                     cursor: "pointer",
                                     transition: "all 150ms ease",
                                     marginBottom: -1 // overlap border

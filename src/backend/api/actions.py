@@ -64,6 +64,34 @@ def _err(msg: str, status_code: int = 400):
     return {"success": False, "error": msg}
 
 
+def _create_notification(
+    supabase,
+    *,
+    title: str,
+    message: str,
+    category: str = "info",
+    employee_id: str | None = None,
+    target_role: str | None = None,
+):
+    """
+    Tạo in-app notification.
+    - employee_id set → personal notification cho NV đó
+    - target_role set → role-based (tất cả user có vai_tro đó thấy)
+    - cả 2 đều NULL → broadcast (tất cả thấy)
+    """
+    try:
+        supabase.table("notifications").insert({
+            "employee_id": employee_id,
+            "target_role": target_role,
+            "title": title,
+            "message": message,
+            "category": category,
+            "read": False,
+        }).execute()
+    except Exception as e:
+        logger.warning(f"Failed to create notification: {e}")
+
+
 # ─── Endpoints ───
 
 
@@ -141,6 +169,15 @@ async def assign_buddy(
             slack.send_dm(manager["email"], message)
         except Exception as e:
             logger.warning(f"Slack DM failed for assign-buddy: {e}")
+
+        # Tạo in-app notification cho Manager
+        _create_notification(
+            supabase,
+            employee_id=employee["manager_id"],
+            title="Assign buddy cho NV mới",
+            message=message,
+            category="info",
+        )
 
         return _ok({
             "action": "assign_buddy",
@@ -226,6 +263,15 @@ async def escalate_it(
         except Exception as e:
             logger.warning(f"Slack channel failed for escalate-it: {e}")
 
+        # Tạo in-app notification cho tất cả IT Admin
+        _create_notification(
+            supabase,
+            target_role="it_admin",
+            title="Escalate IT task",
+            message=message,
+            category="error",
+        )
+
         return _ok({
             "action": "escalate_it",
             "employee_name": employee["full_name"],
@@ -309,6 +355,15 @@ async def schedule_checkin(
             }).execute()
 
         # TODO: Tạo Google Calendar event khi tích hợp
+
+        # Tạo in-app notification cho NV
+        _create_notification(
+            supabase,
+            employee_id=body.employee_id,
+            title="Lịch check-in mới",
+            message=f"HR đã đặt lịch check-in với bạn.{' Ghi chú: ' + body.note if body.note else ''}",
+            category="info",
+        )
 
         return _ok({
             "action": "schedule_checkin",
@@ -400,6 +455,15 @@ async def send_reminder(
             slack.send_dm(employee["email"], message)
         except Exception as e:
             logger.warning(f"Slack DM failed for send-reminder: {e}")
+
+        # Tạo in-app notification cho NV
+        _create_notification(
+            supabase,
+            employee_id=body.employee_id,
+            title="Nhắc nhở từ HR",
+            message=message,
+            category="warning",
+        )
 
         return _ok({
             "action": "send_reminder",

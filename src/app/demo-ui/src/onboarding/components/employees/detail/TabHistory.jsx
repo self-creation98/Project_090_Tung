@@ -1,3 +1,4 @@
+import { C } from "../../../theme";
 import React from "react";
 import { Avatar } from "../../common";
 import { formatRelativeTime } from "../../../utils/formatRelativeTime";
@@ -18,32 +19,32 @@ export function TabHistory({ emp }) {
             {/* Filter & Search */}
             <div style={{ display: "flex", gap: 12, marginBottom: 24 }}>
                 <div style={{ flex: 1, position: "relative" }}>
-                    <div style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#9CA3AF" }}>
+                    <div style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: C.textLight }}>
                         <Search size={16} />
                     </div>
                     <input 
                         type="text" 
                         placeholder="Tìm kiếm lịch sử..." 
-                        style={{ width: "100%", height: 40, paddingLeft: 36, paddingRight: 16, border: "1px solid #E5E7EB", borderRadius: 8, fontSize: 14, outline: "none", boxSizing: "border-box", transition: "border-color 150ms ease" }}
-                        onFocus={e => e.currentTarget.style.borderColor = "#6366F1"} 
-                        onBlur={e => e.currentTarget.style.borderColor = "#E5E7EB"}
+                        style={{ width: "100%", height: 40, paddingLeft: 36, paddingRight: 16, border: "1px solid #E5E7EB", borderRadius: 8, fontSize: 'calc(14px * var(--text-scale, 1))', outline: "none", boxSizing: "border-box", transition: "border-color 150ms ease" }}
+                        onFocus={e => e.currentTarget.style.borderColor = C.navy} 
+                        onBlur={e => e.currentTarget.style.borderColor = C.border}
                     />
                 </div>
-                <button style={{ display: "flex", alignItems: "center", gap: 8, background: "white", border: "1px solid #D1D5DB", padding: "0 16px", borderRadius: 8, fontSize: 14, fontWeight: 500, color: "#374151", cursor: "pointer" }}>
+                <button style={{ display: "flex", alignItems: "center", gap: 8, background: C.bgCard, border: "1px solid #D1D5DB", padding: "0 16px", borderRadius: 8, fontSize: 'calc(14px * var(--text-scale, 1))', fontWeight: 500, color: C.text, cursor: "pointer" }}>
                     <Filter size={16} /> Lọc
                 </button>
             </div>
 
             {/* Log Feed */}
-            <div style={{ background: "white", borderRadius: 12, border: "1px solid #E5E7EB", overflow: "hidden", boxShadow: "0 1px 2px rgba(0,0,0,0.05)" }}>
+            <div style={{ background: C.bgCard, borderRadius: 12, border: "1px solid #E5E7EB", overflow: "hidden", boxShadow: "0 1px 2px rgba(0,0,0,0.05)" }}>
                 {logs.map((log, idx) => (
-                    <div key={log.id} style={{ display: "flex", gap: 16, padding: "20px", borderBottom: idx < logs.length - 1 ? "1px solid #F3F4F6" : "none", transition: "background 150ms", cursor: "pointer" }} onMouseEnter={e => e.currentTarget.style.background = "#F9FAFB"} onMouseLeave={e => e.currentTarget.style.background = "white"}>
+                    <div key={log.id} style={{ display: "flex", gap: 16, padding: "20px", borderBottom: idx < logs.length - 1 ? "1px solid #F3F4F6" : "none", transition: "background 150ms", cursor: "pointer" }} onMouseEnter={e => e.currentTarget.style.background = C.bg} onMouseLeave={e => e.currentTarget.style.background = C.bgCard}>
                         <Avatar name={log.avatar} size={36} />
                         <div>
-                            <div style={{ fontSize: 14, color: "#111827", lineHeight: 1.5 }}>
+                            <div style={{ fontSize: 'calc(14px * var(--text-scale, 1))', color: C.text, lineHeight: 1.5 }}>
                                 <span style={{ fontWeight: 600 }}>{log.actor}</span> đã {log.action.toLowerCase()}
                             </div>
-                            <div style={{ fontSize: 13, color: "#6B7280", marginTop: 4 }}>
+                            <div style={{ fontSize: 'calc(13px * var(--text-scale, 1))', color: C.textMid, marginTop: 4 }}>
                                 {log.time}
                             </div>
                         </div>

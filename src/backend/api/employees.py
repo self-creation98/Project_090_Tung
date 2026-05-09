@@ -150,7 +150,7 @@ def _err(msg: str, status_code: int = 400):
     description="Tao nhan vien moi voi auto-generate employee_code (NV-YYYY-NNN).",
     status_code=201,
 )
-async def create_employee(
+def create_employee(
     body: EmployeeCreate,
     current_user: UserInfo = Depends(get_current_active_user),
 ):
@@ -198,7 +198,7 @@ async def create_employee(
     description="Lay danh sach nhan vien co filter theo department, onboarding_status, health_score. "
                 "Join voi onboarding_plans de lay completion_percentage.",
 )
-async def list_employees(
+def list_employees(
     department: str | None = Query(default=None, description="Filter theo department"),
     onboarding_status: str | None = Query(default=None, description="Filter: pre_boarding | in_progress | completed | terminated"),
     health_score: str | None = Query(default=None, description="Filter: green | yellow | red"),
@@ -259,7 +259,7 @@ async def list_employees(
     summary="Chi tiet nhan vien",
     description="Lay thong tin nhan vien + checklist_items + preboarding_documents.",
 )
-async def get_employee(
+def get_employee(
     employee_id: str,
     current_user: UserInfo = Depends(get_current_active_user),
 ):
@@ -323,7 +323,7 @@ async def get_employee(
     summary="Cap nhat nhan vien",
     description="Cap nhat thong tin nhan vien. Chi gui fields can update.",
 )
-async def update_employee(
+def update_employee(
     employee_id: str,
     body: EmployeeUpdate,
     current_user: UserInfo = Depends(get_current_active_user),
@@ -361,7 +361,7 @@ async def update_employee(
     summary="Xoa nhan vien (soft delete)",
     description="Soft delete: chuyen onboarding_status thanh 'terminated'.",
 )
-async def delete_employee(
+def delete_employee(
     employee_id: str,
     current_user: UserInfo = Depends(get_current_active_user),
 ):

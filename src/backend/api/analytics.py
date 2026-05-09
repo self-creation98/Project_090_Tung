@@ -49,7 +49,7 @@ def _err(msg: str, status_code: int = 400):
 
 
 @router.get("/overview", summary="Tong quan HR dashboard")
-async def overview(current_user: UserInfo = Depends(get_current_active_user)):
+def overview(current_user: UserInfo = Depends(get_current_active_user)):
     """GET /api/analytics/overview"""
     try:
         supabase = get_supabase()
@@ -71,6 +71,13 @@ async def overview(current_user: UserInfo = Depends(get_current_active_user)):
             if h in health_dist:
                 health_dist[h] += 1
         at_risk_count = health_dist["red"]
+
+        # status distribution
+        status_dist = {"pre_boarding": 0, "in_progress": 0}
+        for e in active_emps:
+            st = e.get("onboarding_status")
+            if st in status_dist:
+                status_dist[st] += 1
 
         # avg completion
         plans_res = (supabase.table("onboarding_plans")
@@ -104,6 +111,7 @@ async def overview(current_user: UserInfo = Depends(get_current_active_user)):
             "at_risk_count": at_risk_count,
             "completed_this_month": completed_this_month,
             "health_distribution": health_dist,
+            "status_distribution": status_dist,
         })
     except Exception as e:
         logger.error(f"Overview error: {e}")
@@ -111,7 +119,7 @@ async def overview(current_user: UserInfo = Depends(get_current_active_user)):
 
 
 @router.get("/bottlenecks", summary="Phat hien bottleneck")
-async def bottlenecks(
+def bottlenecks(
     min_affected: int = Query(default=2),
     department: str | None = Query(default=None),
     current_user: UserInfo = Depends(get_current_active_user),
@@ -177,7 +185,7 @@ async def bottlenecks(
 
 
 @router.get("/content-gaps", summary="Content gap detection")
-async def content_gaps(current_user: UserInfo = Depends(get_current_active_user)):
+def content_gaps(current_user: UserInfo = Depends(get_current_active_user)):
     """GET /api/analytics/content-gaps"""
     try:
         supabase = get_supabase()
@@ -216,9 +224,68 @@ async def content_gaps(current_user: UserInfo = Depends(get_current_active_user)
         logger.error(f"Content gaps error: {e}")
         return _err(str(e))
 
-
+@router.post("/cluster-gaps", summary="Auto-cluster unanswered questions via AI")
+async def auto_cluster_gaps(current_user: UserInfo = Depends(get_current_active_user)):
+    """POST /api/analytics/cluster-gaps"""
+    try:
+        supabase = get_supabase()
+        
+        # 1. Fetch unclustered questions
+        unclustered_res = (supabase.table("unanswered_questions")
+            .select("id, question_text")
+            .is_("topic_cluster", "null")
+            .execute())
+            
+        unclustered = unclustered_res.data or []
+        if not unclustered:
+            return _ok({"message": "Tất cả câu hỏi đã được phân nhóm", "clustered_count": 0})
+            
+        # 2. Call LLM to cluster
+        from langchain_openai import ChatOpenAI
+        from langchain_core.prompts import ChatPromptTemplate
+        from pydantic import BaseModel, Field
+        from src.config import OPENAI_API_KEY, DEFAULT_MODEL
+        import json
+        
+        class ClusteredItem(BaseModel):
+            id: str = Field(description="ID của câu hỏi")
+            topic: str = Field(description="Chủ đề ngắn gọn (VD: Chính sách Remote, Nghỉ thai sản)")
+            
+        class ClusterResult(BaseModel):
+            items: list[ClusteredItem]
+            
+        llm = ChatOpenAI(
+            model=DEFAULT_MODEL if DEFAULT_MODEL and DEFAULT_MODEL.startswith("gpt") else "gpt-4o-mini",
+            api_key=OPENAI_API_KEY,
+            temperature=0
+        )
+        
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", "Bạn là một chuyên gia nhân sự. Dưới đây là danh sách các câu hỏi của nhân viên mà AI chưa trả lời được. Hãy gom nhóm chúng thành các cụm chủ đề ngắn gọn (ví dụ: 'Nghỉ phép', 'Thiết bị IT', 'Chế độ lương'). Trả về đúng ID và Topic tương ứng."),
+            ("user", "{questions}")
+        ])
+        
+        chain = prompt | llm.with_structured_output(ClusterResult)
+        
+        q_list = "\n".join([f"ID: {q['id']} - Câu hỏi: {q['question_text']}" for q in unclustered])
+        res = await chain.ainvoke({"questions": q_list})
+        
+        # 3. Update database
+        updated_count = 0
+        for item in res.items:
+            supabase.table("unanswered_questions").update({
+                "topic_cluster": item.topic,
+                "reviewed": True
+            }).eq("id", item.id).execute()
+            updated_count += 1
+            
+        return _ok({"message": "Phân nhóm thành công", "clustered_count": updated_count})
+        
+    except Exception as e:
+        logger.error(f"Cluster gaps error: {e}")
+        return _err(str(e))
 @router.get("/chatbot-stats", summary="Thong ke chatbot")
-async def chatbot_stats(current_user: UserInfo = Depends(get_current_active_user)):
+def chatbot_stats(current_user: UserInfo = Depends(get_current_active_user)):
     """GET /api/analytics/chatbot-stats"""
     try:
         supabase = get_supabase()
@@ -254,7 +321,7 @@ async def chatbot_stats(current_user: UserInfo = Depends(get_current_active_user
 
 
 @router.get("/employee/{employee_id}", summary="Tong hop data 1 NV")
-async def employee_analytics(
+def employee_analytics(
     employee_id: str,
     current_user: UserInfo = Depends(get_current_active_user),
 ):
@@ -359,7 +426,7 @@ async def employee_analytics(
 
 
 @router.post("/copilot", summary="AI Copilot tom tat")
-async def copilot_summary(
+def copilot_summary(
     body: CopilotRequest,
     current_user: UserInfo = Depends(get_current_active_user),
 ):

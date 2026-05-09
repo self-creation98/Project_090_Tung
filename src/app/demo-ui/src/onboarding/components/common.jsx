@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { C } from "../theme";
 
 export const Spinner = ({ size = 16 }) => (
     <div className="border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0"
@@ -54,8 +55,8 @@ export const Btn = ({ children, onClick, variant = "primary", size = "md", loadi
 
 export const Card = ({ children, style: sx = {}, onClick, ...rest }) => (
     <div onClick={onClick} {...rest}
-        className={`bg-white/95 rounded-[20px] border border-white/80 p-5 animate-[fadeIn_.2s_ease] shadow-[0_12px_40px_-12px_rgba(0,0,0,0.08)] backdrop-blur-md ${onClick ? "cursor-pointer hover:shadow-[0_16px_50px_-12px_rgba(0,0,0,0.12)] transition-shadow" : ""}`}
-        style={sx}>
+        className={`rounded-[20px] p-5 animate-[fadeIn_.2s_ease] ${onClick ? "cursor-pointer transition-shadow" : ""}`}
+        style={{ background: C.bgCard, border: `1px solid ${C.border}`, boxShadow: onClick ? "var(--card-shadow-hover)" : "var(--card-shadow)", ...sx }}>
         {children}
     </div>
 );
@@ -99,7 +100,7 @@ export const Avatar = ({ name, size = 34 }) => {
     let hash = 0;
     for (let i = 0; i < (name || "").length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
     const { bg, color } = palettes[Math.abs(hash) % palettes.length];
-    
+
     const initials = (name || "?").split(" ").slice(0, 2).map(w => w[0]).join("").toUpperCase();
     return (
         <div className="rounded-full flex items-center justify-center font-bold shrink-0 border border-black/5"
@@ -143,7 +144,7 @@ export const InfoBox = ({ type = "info", children }) => {
     );
 };
 
-export const CustomSelect = ({ value, onChange, options, placeholder = "Select...", width = 230 }) => {
+export const CustomSelect = ({ value, onChange, options, placeholder = "Select...", width = "100%", minWidth = 200 }) => {
     const [open, setOpen] = useState(false);
     const ref = useRef(null);
     const selected = options.find(o => o.value === value);
@@ -157,26 +158,26 @@ export const CustomSelect = ({ value, onChange, options, placeholder = "Select..
     }, []);
 
     return (
-        <div className="relative" style={{ width }} ref={ref}>
-            <div 
-                className="bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-[13px] font-semibold text-slate-700 cursor-pointer flex justify-between items-center shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-blue-400 hover:shadow-md transition-all select-none"
+        <div className="relative" style={{ width, minWidth }} ref={ref}>
+            <div
+                className={`bg-white border rounded-[6px] px-[10px] py-[6px] text-[13px] font-medium text-slate-700 cursor-pointer flex justify-between items-center transition-all select-none ${open ? 'border-blue-500 shadow-[0_0_0_2px_rgba(59,130,246,0.15)]' : 'border-[#e2e8f0] shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-blue-400'}`}
                 onClick={() => setOpen(!open)}
             >
                 <span className="truncate pr-2">{selected ? selected.label : placeholder}</span>
                 <svg className={`w-4 h-4 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
             </div>
             {open && (
-                <div className="absolute top-full left-0 mt-1.5 w-[320px] max-h-[300px] overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-[0_10px_25px_rgba(0,0,0,0.08)] z-50 animate-[fadeIn_.15s_ease] py-1">
+                <div className="absolute top-full left-0 mt-1.5 w-full min-w-[100%] max-h-[300px] overflow-y-auto bg-white border border-slate-200 rounded-lg shadow-[0_10px_25px_rgba(0,0,0,0.08)] z-50 animate-[fadeIn_.15s_ease] py-1">
                     {options.length === 0 ? (
-                        <div className="px-4 py-3 text-[13px] text-slate-400 text-center">Không có dữ liệu</div>
+                        <div className="px-3 py-3 text-[13px] text-slate-400 text-center">Không có dữ liệu</div>
                     ) : options.map(opt => (
-                        <div 
+                        <div
                             key={opt.value}
-                            className={`px-4 py-2.5 text-[13px] cursor-pointer transition-colors border-b border-slate-50 last:border-0 flex items-center justify-between ${value === opt.value ? 'bg-blue-50/70 text-blue-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
+                            className={`px-3 py-2 text-[13px] cursor-pointer transition-colors border-b border-slate-50 last:border-0 flex items-center justify-between ${value === opt.value ? 'bg-blue-50/70 text-blue-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
                             onClick={() => { onChange(opt.value); setOpen(false); }}
                         >
                             <div className="min-w-0 pr-3">
-                                <div className={`truncate ${value === opt.value ? 'font-bold' : 'font-semibold'}`}>{opt.label}</div>
+                                <div className={`truncate ${value === opt.value ? 'font-semibold' : 'font-medium'}`}>{opt.label}</div>
                                 {opt.sublabel && <div className={`text-[11px] truncate mt-0.5 ${value === opt.value ? 'text-blue-600/80 font-medium' : 'text-slate-400 font-normal'}`}>{opt.sublabel}</div>}
                             </div>
                             {value === opt.value && <svg className="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path></svg>}

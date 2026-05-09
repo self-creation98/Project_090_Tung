@@ -64,7 +64,7 @@ async def trigger_reminders(
     description="Xem lich su reminders da gui. Filter theo employee_id, "
                 "escalation_tier, date range. Limit 100.",
 )
-async def get_reminder_logs(
+def get_reminder_logs(
     employee_id: str | None = Query(default=None, description="Filter theo employee"),
     escalation_tier: int | None = Query(default=None, description="Filter: 1, 2, hoặc 3"),
     date_from: str | None = Query(default=None, description="Filter từ ngày (YYYY-MM-DD)"),
@@ -135,7 +135,7 @@ async def get_reminder_logs(
     summary="Thong ke reminders",
     description="Thong ke so luong reminders theo tier: hom nay, tuan nay, tong cong.",
 )
-async def get_reminder_stats(
+def get_reminder_stats(
     current_user: UserInfo = Depends(get_current_active_user),
 ):
     """GET /api/reminders/stats — thong ke reminders theo tier."""
